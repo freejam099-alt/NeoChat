@@ -57,8 +57,6 @@ fun NeoFloatingNavbar(
     modifier: Modifier = Modifier
 ) {
     val haptic = LocalHapticFeedback.current
-    val spatialSpec = ExpressiveMotion.fastSpatial()
-    val effectsSpec = ExpressiveMotion.fastEffects()
 
     Box(
         modifier = modifier
@@ -95,19 +93,19 @@ fun NeoFloatingNavbar(
                             isSelected -> 1.02f
                             else -> 1f
                         },
-                        animationSpec = spatialSpec,
+                        animationSpec = ExpressiveMotion.fastSpatial(),
                         label = "navScale"
                     )
 
                     val pillColor by animateColorAsState(
                         targetValue = if (isSelected) NeoColors.GeminiBlueContainer else Color.Transparent,
-                        animationSpec = effectsSpec,
+                        animationSpec = ExpressiveMotion.fastEffects(),
                         label = "navPillColor"
                     )
 
                     val contentColor by animateColorAsState(
                         targetValue = if (isSelected) Color(0xFF041E49) else NeoColors.TextSecondary,
-                        animationSpec = effectsSpec,
+                        animationSpec = ExpressiveMotion.fastEffects(),
                         label = "navContentColor"
                     )
 

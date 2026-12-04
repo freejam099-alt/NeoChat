@@ -44,8 +44,6 @@ fun NeoTabBar(
 ) {
     val scrollState = rememberScrollState()
     val haptic = LocalHapticFeedback.current
-    val spatialSpec = ExpressiveMotion.fastSpatial()
-    val effectsSpec = ExpressiveMotion.fastEffects()
 
     Surface(
         modifier = modifier
@@ -71,19 +69,19 @@ fun NeoTabBar(
 
                 val scale by animateFloatAsState(
                     targetValue = if (isPressed) 0.92f else 1f,
-                    animationSpec = spatialSpec,
+                    animationSpec = ExpressiveMotion.fastSpatial(),
                     label = "tabScale"
                 )
 
                 val bgColor by animateColorAsState(
                     targetValue = if (isSelected) NeoColors.GeminiBlueContainer else NeoColors.SurfaceContainerLow,
-                    animationSpec = effectsSpec,
+                    animationSpec = ExpressiveMotion.fastEffects(),
                     label = "tabBg"
                 )
 
                 val textColor by animateColorAsState(
                     targetValue = if (isSelected) Color(0xFF041E49) else NeoColors.TextSecondary,
-                    animationSpec = effectsSpec,
+                    animationSpec = ExpressiveMotion.fastEffects(),
                     label = "tabText"
                 )
 
