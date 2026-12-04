@@ -36,7 +36,12 @@ jobs:
           ./gradlew --version
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee build.log || {
+            grep -E "^e: |error:|What went wrong|Execution failed|FAILED" build.log | head -40 | while IFS= read -r l; do echo "::error::${l:0:900}"; done
+            exit 1
+          }
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
