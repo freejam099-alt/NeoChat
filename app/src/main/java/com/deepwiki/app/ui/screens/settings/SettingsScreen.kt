@@ -1,21 +1,27 @@
 package com.deepwiki.app.ui.screens.settings
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -24,62 +30,72 @@ import androidx.compose.ui.unit.sp
 import com.deepwiki.app.R
 import com.deepwiki.app.model.AiProvider
 import com.deepwiki.app.model.AppSettings
+import com.deepwiki.app.model.ProviderConfig
 import com.deepwiki.app.model.ThinkingEffort
 import com.deepwiki.app.theme.CustomFontOption
 import com.deepwiki.app.theme.LocalNeoStyle
-import com.deepwiki.app.theme.NeoButton
+import com.deepwiki.app.theme.ExpressiveMotion
 import com.deepwiki.app.theme.NeoColors
 
 @Composable
 fun SettingsScreen(
     settings: AppSettings,
     onUpdateSettings: (AppSettings) -> Unit,
-    onFetchModels: (AiProvider, (List<String>) -> Unit) -> Unit = { _, _ -> },
+    onClearHistory: () -> Unit = {},
+    onFetchModels: (AiProvider, String, String, Boolean, (List<String>) -> Unit) -> Unit = { _, _, _, _, _ -> },
     modifier: Modifier = Modifier
 ) {
     var selectedProviderForConfig by remember { mutableStateOf<AiProvider?>(null) }
+    var showClearDialog by remember { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
 
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
+            .background(NeoColors.Background)
             .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-        contentPadding = PaddingValues(top = 16.dp, bottom = 90.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(top = 16.dp, bottom = 104.dp)
     ) {
         item {
-            // Header
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 6.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Settings,
-                    contentDescription = null,
-                    tint = NeoColors.BorderDark,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "PENGATURAN SISTEM",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Black,
-                    color = NeoColors.BorderDark,
-                    fontFamily = LocalNeoStyle.current.fontFamily
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(NeoColors.GeminiBlueSoft),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_gemini_nav_settings),
+                        contentDescription = null,
+                        tint = NeoColors.GeminiBlueDark,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                    Text(
+                        text = "Setelan",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = NeoColors.TextPrimary,
+                        fontFamily = LocalNeoStyle.current.fontFamily
+                    )
+                    Text(
+                        text = "Konfigurasi AI, Custom OpenAI SDK, MCP, dan tampilan",
+                        fontSize = 12.5.sp,
+                        color = NeoColors.TextSecondary
+                    )
+                }
             }
-            Text(
-                text = "Konfigurasi DeepWiki AI, MCP, Rendering Engine, dan Neo-Brutalist Theme.",
-                fontSize = 12.sp,
-                color = NeoColors.TextSecondary
-            )
         }
 
         // SECTION 1: AI REASONING & THINKING EFFORT
         item {
-            SettingsCategoryHeader("ALUR KERJA AI & REASONING EFFORT")
+            SettingsCategoryHeader("Penalaran & Streaming")
             SettingsCard {
-                // Thinking Effort Selector
-                Column(modifier = Modifier.padding(12.dp)) {
+                Column(modifier = Modifier.padding(14.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -92,54 +108,63 @@ fun SettingsScreen(
                                 tint = Color.Unspecified,
                                 modifier = Modifier.size(18.dp)
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Kekuatan Penalaran (Thinking Effort)",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 13.sp,
-                                color = NeoColors.BorderDark
+                                text = "Thinking Effort",
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 14.sp,
+                                color = NeoColors.TextPrimary
                             )
                         }
                         Text(
                             text = settings.thinkingEffort.label,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.SemiBold,
                             fontFamily = FontFamily.Monospace,
                             fontSize = 12.sp,
-                            color = NeoColors.BorderDark
+                            color = NeoColors.GeminiBlueDark
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         ThinkingEffort.values().forEach { effort ->
                             val isSelected = settings.thinkingEffort == effort
-                            Box(
+                            val bg by animateColorAsState(
+                                targetValue = if (isSelected) NeoColors.GeminiBlueContainer else NeoColors.Surface,
+                                animationSpec = ExpressiveMotion.fastEffects(),
+                                label = "settingsEffortBg"
+                            )
+                            Surface(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clickable { onUpdateSettings(settings.copy(thinkingEffort = effort)) }
-                                    .border(
-                                        width = if (isSelected) 2.dp else 1.dp,
-                                        color = NeoColors.BorderDark,
-                                        shape = RoundedCornerShape(6.dp)
-                                    )
-                                    .background(
-                                        if (isSelected) NeoColors.Yellow else NeoColors.Surface,
-                                        RoundedCornerShape(6.dp)
-                                    )
-                                    .padding(vertical = 6.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = effort.label,
-                                    fontSize = 11.sp,
-                                    fontWeight = if (isSelected) FontWeight.Black else FontWeight.Bold,
-                                    fontFamily = FontFamily.Monospace,
-                                    color = NeoColors.BorderDark
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onUpdateSettings(settings.copy(thinkingEffort = effort))
+                                    },
+                                shape = RoundedCornerShape(12.dp),
+                                color = bg,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (isSelected) NeoColors.GeminiBlue.copy(alpha = 0.4f) else NeoColors.Hairline
                                 )
+                            ) {
+                                Box(
+                                    modifier = Modifier.padding(vertical = 8.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = effort.label,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                        fontFamily = FontFamily.Monospace,
+                                        color = if (isSelected) Color(0xFF041E49) else NeoColors.TextPrimary
+                                    )
+                                }
                             }
                         }
                     }
@@ -147,233 +172,230 @@ fun SettingsScreen(
 
                 SettingsDivider()
 
-                // Menampilkan Alur Kerja AI (CoT)
                 SettingsSwitchRow(
-                    title = "Menampilkan Alur Kerja AI (CoT)",
-                    subtitle = "Tampilkan tahapan Chain-of-Thought AI sebelum memberikan jawaban",
+                    title = "Alur Kerja AI (CoT)",
+                    subtitle = "Tampilkan tahapan penalaran sebelum jawaban akhir",
                     checked = settings.showWorkflowCoT,
                     onCheckedChange = { onUpdateSettings(settings.copy(showWorkflowCoT = it)) }
                 )
 
                 SettingsDivider()
 
-                // Show Thinking Content
                 SettingsSwitchRow(
                     title = "Show Thinking Content",
-                    subtitle = "Ekstrak dan tampilkan reasoning tokens (<think> tags)",
+                    subtitle = "Ekstrak dan tampilkan blok <think> dari model",
                     checked = settings.showThinkingContent,
                     onCheckedChange = { onUpdateSettings(settings.copy(showThinkingContent = it)) }
                 )
 
                 SettingsDivider()
 
-                // Auto Collapse Thinking
                 SettingsSwitchRow(
                     title = "Auto Collapse Thinking",
-                    subtitle = "Tutup blok pemikiran otomatis setelah streaming selesai",
+                    subtitle = "Tutup panel berpikir otomatis saat selesai",
                     checked = settings.autoCollapseThinking,
                     onCheckedChange = { onUpdateSettings(settings.copy(autoCollapseThinking = it)) }
                 )
 
                 SettingsDivider()
 
-                // Streaming Text Mirip Gemini
                 SettingsSwitchRow(
-                    title = "Streaming Text Mirip Gemini",
-                    subtitle = "Transmisi token bertahap halus dengan kursor berkedip",
+                    title = "Indikator Streaming",
+                    subtitle = "Tampilkan animasi denyut halus saat token mengalir",
                     checked = settings.geminiStyleStreaming,
                     onCheckedChange = { onUpdateSettings(settings.copy(geminiStyleStreaming = it)) }
                 )
             }
         }
 
-        // SECTION 2: TOOLS & MCP
+        // SECTION 2: TOOLS, MCP & HISTORY PANEL
         item {
-            SettingsCategoryHeader("INTEGRASI TOOLS & PROTOKOL MCP")
+            SettingsCategoryHeader("Tools, MCP & Riwayat")
             SettingsCard {
-                // Web Search
                 SettingsSwitchRow(
-                    title = "Fitur Web Search",
-                    subtitle = "Izinkan AI mencari data terkini di web secara otonom",
+                    title = "Web Search",
+                    subtitle = "Izinkan AI mencari data terkini di web",
                     checked = settings.webSearchEnabled,
                     onCheckedChange = { onUpdateSettings(settings.copy(webSearchEnabled = it)) }
                 )
 
                 SettingsDivider()
 
-                // MCP (Model Context Protocol)
                 SettingsSwitchRow(
                     title = "Model Context Protocol (MCP)",
-                    subtitle = "Aktifkan integrasi tool context eksternal (mcp_check, mcp_use, mcp_tools_use)",
+                    subtitle = "Aktifkan eksekusi tool eksternal melalui server MCP",
                     checked = settings.mcpEnabled,
                     onCheckedChange = { onUpdateSettings(settings.copy(mcpEnabled = it)) }
                 )
+
+                SettingsDivider()
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            showClearDialog = true
+                        }
+                        .padding(horizontal = 14.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Hapus Riwayat Percakapan",
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 14.sp,
+                            color = NeoColors.CoralText
+                        )
+                        Text(
+                            text = "Bersihkan seluruh pesan chat di sesi ini",
+                            fontSize = 12.sp,
+                            color = NeoColors.TextSecondary
+                        )
+                    }
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_gemini_delete),
+                        contentDescription = "Hapus Riwayat",
+                        tint = NeoColors.CoralText,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
         }
 
-        // SECTION 3: RENDERING ENGINE (Markdown & LaTeX)
+        // SECTION 3: RENDERING ENGINE
         item {
-            SettingsCategoryHeader("MESIN DOKUMEN & RENDERING")
+            SettingsCategoryHeader("Tampilan & Dokumen")
             SettingsCard {
-                // Markdown Renderer
                 SettingsSwitchRow(
                     title = "Markdown Renderer",
-                    subtitle = "Format teks dengan header, tabel brutalist, daftar, dan blok kode",
+                    subtitle = "Format heading, tabel, kutipan, dan blok kode",
                     checked = settings.markdownRendererEnabled,
                     onCheckedChange = { onUpdateSettings(settings.copy(markdownRendererEnabled = it)) }
                 )
 
                 SettingsDivider()
 
-                // LaTeX Rendering
                 SettingsSwitchRow(
                     title = "LaTeX Math Rendering",
-                    subtitle = "Render ekspresi matematika inline ($...$) dan block ($$...$$)",
+                    subtitle = "Render notasi matematika inline dan display block",
                     checked = settings.latexRenderingEnabled,
                     onCheckedChange = { onUpdateSettings(settings.copy(latexRenderingEnabled = it)) }
                 )
-            }
-        }
 
-        // SECTION 4: CUSTOMISASI UI & TYPOGRAPHY
-        item {
-            SettingsCategoryHeader("KUSTOMISASI UI NEO-BRUTALISM")
-            SettingsCard {
-                // Custom Font Selector
-                Column(modifier = Modifier.padding(12.dp)) {
+                SettingsDivider()
+
+                Column(modifier = Modifier.padding(14.dp)) {
                     Text(
-                        text = "Gaya Font (Custom Font)",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        color = NeoColors.BorderDark
+                        text = "Tipografi",
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 14.sp,
+                        color = NeoColors.TextPrimary
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         CustomFontOption.values().forEach { font ->
                             val isSelected = settings.customFont == font
-                            Box(
+                            val bg by animateColorAsState(
+                                targetValue = if (isSelected) NeoColors.GeminiBlueContainer else NeoColors.Surface,
+                                animationSpec = ExpressiveMotion.fastEffects(),
+                                label = "fontBg"
+                            )
+                            Surface(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clickable { onUpdateSettings(settings.copy(customFont = font)) }
-                                    .border(
-                                        width = if (isSelected) 2.dp else 1.dp,
-                                        color = NeoColors.BorderDark,
-                                        shape = RoundedCornerShape(6.dp)
-                                    )
-                                    .background(
-                                        if (isSelected) NeoColors.Yellow else NeoColors.Surface,
-                                        RoundedCornerShape(6.dp)
-                                    )
-                                    .padding(vertical = 8.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = font.displayName,
-                                    fontSize = 11.sp,
-                                    fontWeight = if (isSelected) FontWeight.Black else FontWeight.Normal,
-                                    fontFamily = font.fontFamily,
-                                    color = NeoColors.BorderDark
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable { onUpdateSettings(settings.copy(customFont = font)) },
+                                shape = RoundedCornerShape(12.dp),
+                                color = bg,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (isSelected) NeoColors.GeminiBlue.copy(alpha = 0.4f) else NeoColors.Hairline
                                 )
+                            ) {
+                                Box(
+                                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = font.displayName.substringBefore(" "),
+                                        fontSize = 11.5.sp,
+                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                        fontFamily = font.fontFamily,
+                                        color = if (isSelected) Color(0xFF041E49) else NeoColors.TextPrimary
+                                    )
+                                }
                             }
                         }
                     }
                 }
-
-                SettingsDivider()
-
-                // Corner Radius Ratio: 60% Square, 40% Round
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = "Rasio Sudut (60% Kotak : 40% Bulat)",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp,
-                            color = NeoColors.BorderDark
-                        )
-                        Text(
-                            text = "10 dp",
-                            fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 12.sp,
-                            color = NeoColors.BorderDark
-                        )
-                    }
-                    Text(
-                        text = "Mempertahankan estetika squircle tajam Neo-Brutalist",
-                        fontSize = 11.sp,
-                        color = NeoColors.TextSecondary
-                    )
-                }
-
-                SettingsDivider()
-
-                // Bubble Rule indicator (Free of emojis)
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text(
-                        text = "Format Tampilan Percakapan",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        color = NeoColors.BorderDark
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "[PENGGUNA] Memakai Bubble Chat Neo-Brutalist di kanan.\n[AI ASSISTANT] Full-width Technical Wiki Document (Bukan bubble).",
-                        fontSize = 11.5.sp,
-                        color = NeoColors.TextPrimary
-                    )
-                }
             }
         }
 
-        // SECTION 5: PROVIDER CREDENTIALS & ENDPOINTS
+        // SECTION 4: PROVIDER CREDENTIALS & CUSTOM OPENAI SDK ENDPOINTS
         item {
-            SettingsCategoryHeader("KREDENSIAL PROVIDER AI (10 PROVIDER)")
+            SettingsCategoryHeader("Provider AI & Custom OpenAI SDK")
             SettingsCard {
                 AiProvider.values().forEachIndexed { index, provider ->
                     val providerConfig = settings.providerConfigs[provider.id]
                     val currentModel = providerConfig?.selectedModel?.ifBlank { provider.defaultModel } ?: provider.defaultModel
+                    val isCustom = providerConfig?.isCustomEndpoint == true
 
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { selectedProviderForConfig = provider }
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                             Box(
                                 modifier = Modifier
-                                    .size(28.dp)
-                                    .border(1.5.dp, NeoColors.BorderDark, RoundedCornerShape(4.dp))
-                                    .background(provider.getAccentColor(), RoundedCornerShape(4.dp))
-                                    .padding(4.dp),
+                                    .size(34.dp)
+                                    .clip(CircleShape)
+                                    .background(NeoColors.Surface),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     painter = painterResource(id = provider.getIconRes()),
                                     contentDescription = null,
-                                    tint = NeoColors.BorderDark,
-                                    modifier = Modifier.size(16.dp)
+                                    tint = provider.getAccentColor(),
+                                    modifier = Modifier.size(18.dp)
                                 )
                             }
-                            Spacer(modifier = Modifier.width(10.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                Text(
-                                    text = provider.displayName,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 13.sp,
-                                    color = NeoColors.BorderDark
-                                )
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        text = provider.displayName,
+                                        fontWeight = FontWeight.Medium,
+                                        fontSize = 14.sp,
+                                        color = NeoColors.TextPrimary
+                                    )
+                                    if (isCustom) {
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = NeoColors.GeminiBlueSoft
+                                        ) {
+                                            Text(
+                                                text = "Custom SDK",
+                                                fontSize = 9.5.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = NeoColors.GeminiBlueDark,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                            )
+                                        }
+                                    }
+                                }
                                 Text(
                                     text = currentModel,
-                                    fontSize = 11.sp,
+                                    fontSize = 11.5.sp,
                                     fontFamily = FontFamily.Monospace,
                                     color = NeoColors.TextSecondary
                                 )
@@ -381,10 +403,10 @@ fun SettingsScreen(
                         }
 
                         Icon(
-                            imageVector = Icons.Default.ChevronRight,
+                            imageVector = Icons.Rounded.ChevronRight,
                             contentDescription = null,
-                            tint = NeoColors.BorderDark,
-                            modifier = Modifier.size(18.dp)
+                            tint = NeoColors.TextSecondary,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
 
@@ -396,7 +418,6 @@ fun SettingsScreen(
         }
     }
 
-    // Modal Provider Config Dialog with Model Fetcher
     selectedProviderForConfig?.let { provider ->
         val existingConfig = settings.providerConfigs[provider.id]
         ProviderConfigDialog(
@@ -404,23 +425,66 @@ fun SettingsScreen(
             currentApiKey = existingConfig?.apiKey ?: "",
             currentBaseUrl = existingConfig?.baseUrl ?: provider.defaultBaseUrl,
             currentModel = existingConfig?.selectedModel ?: provider.defaultModel,
+            currentIsCustom = existingConfig?.isCustomEndpoint ?: false,
             cachedModels = existingConfig?.availableModels ?: emptyList(),
             onDismiss = { selectedProviderForConfig = null },
-            onFetchModels = { callback ->
-                onFetchModels(provider, callback)
+            onFetchModels = { key, url, isCustom, callback ->
+                onFetchModels(provider, key, url, isCustom, callback)
             },
-            onSave = { apiKey, baseUrl, model, modelsList ->
+            onSave = { apiKey, baseUrl, model, isCustom, modelsList ->
                 val newMap = settings.providerConfigs.toMutableMap()
-                newMap[provider.id] = com.deepwiki.app.model.ProviderConfig(
+                newMap[provider.id] = ProviderConfig(
                     providerId = provider.id,
                     apiKey = apiKey,
                     baseUrl = baseUrl,
                     selectedModel = model,
+                    isCustomEndpoint = isCustom,
                     availableModels = modelsList
                 )
                 onUpdateSettings(settings.copy(providerConfigs = newMap))
                 selectedProviderForConfig = null
             }
+        )
+    }
+
+    if (showClearDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearDialog = false },
+            title = {
+                Text(
+                    text = "Hapus Riwayat Chat?",
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 18.sp,
+                    color = NeoColors.TextPrimary
+                )
+            },
+            text = {
+                Text(
+                    text = "Seluruh percakapan pada sesi ini akan dibersihkan.",
+                    fontSize = 14.sp,
+                    color = NeoColors.TextSecondary
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onClearHistory()
+                        showClearDialog = false
+                    },
+                    shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(containerColor = NeoColors.CoralText)
+                ) {
+                    Text("Hapus", color = Color.White, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearDialog = false }) {
+                    Text("Batal", color = NeoColors.TextSecondary)
+                }
+            },
+            shape = RoundedCornerShape(24.dp),
+            containerColor = NeoColors.Surface
         )
     }
 }
@@ -429,33 +493,22 @@ fun SettingsScreen(
 fun SettingsCategoryHeader(title: String) {
     Text(
         text = title,
-        fontWeight = FontWeight.Black,
-        fontSize = 12.sp,
-        color = NeoColors.BorderDark,
-        modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 13.sp,
+        color = NeoColors.GeminiBlueDark,
+        modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
     )
 }
 
 @Composable
 fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(LocalNeoStyle.current.cornerRadius)
-    Box(modifier = Modifier.fillMaxWidth()) {
-        // Shadow
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .offset(x = 3.dp, y = 3.dp)
-                .background(NeoColors.BorderDark, shape)
-        )
-        // Card Surface
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(LocalNeoStyle.current.borderWidth, NeoColors.BorderDark, shape)
-                .background(NeoColors.Surface, shape)
-                .clip(shape),
-            content = content
-        )
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = NeoColors.SurfaceContainerLow,
+        border = BorderStroke(1.dp, NeoColors.Hairline)
+    ) {
+        Column(modifier = Modifier.fillMaxWidth(), content = content)
     }
 }
 
@@ -470,31 +523,33 @@ fun SettingsSwitchRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
             Text(
                 text = title,
-                fontWeight = FontWeight.Bold,
-                fontSize = 13.5.sp,
-                color = NeoColors.BorderDark
+                fontWeight = FontWeight.Medium,
+                fontSize = 14.sp,
+                color = NeoColors.TextPrimary
             )
             Text(
                 text = subtitle,
-                fontSize = 11.5.sp,
-                color = NeoColors.TextSecondary
+                fontSize = 12.sp,
+                color = NeoColors.TextSecondary,
+                lineHeight = 17.sp
             )
         }
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = NeoColors.BorderDark,
-                checkedTrackColor = NeoColors.Yellow,
-                uncheckedThumbColor = Color.Gray,
-                uncheckedTrackColor = Color(0xFFEEEEEE)
+                checkedThumbColor = Color.White,
+                checkedTrackColor = NeoColors.GeminiBlue,
+                uncheckedThumbColor = NeoColors.TextSecondary,
+                uncheckedTrackColor = NeoColors.SurfaceContainerHigh,
+                uncheckedBorderColor = NeoColors.Hairline
             )
         )
     }
@@ -502,11 +557,9 @@ fun SettingsSwitchRow(
 
 @Composable
 fun SettingsDivider() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .background(NeoColors.BorderDark.copy(alpha = 0.15f))
+    HorizontalDivider(
+        thickness = 1.dp,
+        color = NeoColors.Hairline
     )
 }
 
@@ -516,17 +569,18 @@ fun ProviderConfigDialog(
     currentApiKey: String,
     currentBaseUrl: String,
     currentModel: String,
+    currentIsCustom: Boolean,
     cachedModels: List<String>,
     onDismiss: () -> Unit,
-    onFetchModels: ((List<String>) -> Unit) -> Unit,
-    onSave: (apiKey: String, baseUrl: String, model: String, availableModels: List<String>) -> Unit
+    onFetchModels: (apiKey: String, baseUrl: String, isCustom: Boolean, (List<String>) -> Unit) -> Unit,
+    onSave: (apiKey: String, baseUrl: String, model: String, isCustom: Boolean, availableModels: List<String>) -> Unit
 ) {
-    var apiKey by remember { mutableStateOf(currentApiKey) }
-    var baseUrl by remember { mutableStateOf(currentBaseUrl) }
-    var model by remember { mutableStateOf(currentModel) }
-    var availableModels by remember { mutableStateOf(cachedModels) }
-    var isFetching by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(12.dp)
+    var apiKey by remember(provider.id) { mutableStateOf(currentApiKey) }
+    var baseUrl by remember(provider.id) { mutableStateOf(currentBaseUrl) }
+    var model by remember(provider.id) { mutableStateOf(currentModel) }
+    var isCustomEndpoint by remember(provider.id) { mutableStateOf(currentIsCustom) }
+    var availableModels by remember(provider.id) { mutableStateOf(cachedModels) }
+    var isFetching by remember(provider.id) { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -535,41 +589,79 @@ fun ProviderConfigDialog(
                 Icon(
                     painter = painterResource(id = provider.getIconRes()),
                     contentDescription = null,
-                    tint = NeoColors.BorderDark,
-                    modifier = Modifier.size(20.dp)
+                    tint = provider.getAccentColor(),
+                    modifier = Modifier.size(22.dp)
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "Konfigurasi ${provider.displayName}",
-                    fontWeight = FontWeight.Black,
-                    fontSize = 16.sp
+                    text = provider.displayName,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 18.sp,
+                    color = NeoColors.TextPrimary
                 )
             }
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = "API Key:",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                )
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                // Custom OpenAI SDK Endpoint Toggle
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = NeoColors.SurfaceContainerLow,
+                    border = BorderStroke(1.dp, NeoColors.Hairline)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { isCustomEndpoint = !isCustomEndpoint }
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                            Text(
+                                text = "Custom OpenAI SDK",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = NeoColors.TextPrimary
+                            )
+                            Text(
+                                text = "Gunakan endpoint /v1/chat/completions kustom (LM Studio, vLLM, LiteLLM)",
+                                fontSize = 11.sp,
+                                color = NeoColors.TextSecondary,
+                                lineHeight = 15.sp
+                            )
+                        }
+                        Switch(
+                            checked = isCustomEndpoint,
+                            onCheckedChange = { isCustomEndpoint = it },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color.White,
+                                checkedTrackColor = NeoColors.GeminiBlue
+                            )
+                        )
+                    }
+                }
+
                 OutlinedTextField(
                     value = apiKey,
                     onValueChange = { apiKey = it },
-                    placeholder = { Text("Masukkan API Key Anda") },
+                    label = { Text("API Key") },
+                    placeholder = { Text("Masukkan API Key") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Text(
-                    text = "Base URL Endpoint:",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                )
                 OutlinedTextField(
                     value = baseUrl,
                     onValueChange = { baseUrl = it },
+                    label = { Text("Base URL (OpenAI SDK / Provider)") },
+                    placeholder = { Text("https://api.example.com/v1") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -579,43 +671,46 @@ fun ProviderConfigDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Model ID:",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                        text = "Model ID",
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = NeoColors.TextSecondary
                     )
 
-                    // FETCH MODEL BUTTON WITH VECTOR ICON
-                    Row(
+                    Surface(
                         modifier = Modifier
-                            .border(1.dp, NeoColors.BorderDark, RoundedCornerShape(4.dp))
-                            .background(NeoColors.Yellow, RoundedCornerShape(4.dp))
-                            .clickable {
+                            .clip(CircleShape)
+                            .clickable(enabled = !isFetching) {
                                 isFetching = true
-                                onFetchModels { fetched ->
+                                onFetchModels(apiKey, baseUrl, isCustomEndpoint) { fetched ->
                                     isFetching = false
                                     availableModels = fetched
                                     if (fetched.isNotEmpty() && model.isBlank()) {
                                         model = fetched.first()
                                     }
                                 }
-                            }
-                            .padding(horizontal = 6.dp, vertical = 3.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            },
+                        shape = CircleShape,
+                        color = NeoColors.GeminiBlueSoft
                     ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_model_fetch),
-                            contentDescription = "Fetch Model",
-                            tint = NeoColors.BorderDark,
-                            modifier = Modifier.size(12.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = if (isFetching) "FETCHING..." else "FETCH MODEL",
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Monospace,
-                            color = NeoColors.BorderDark
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_model_fetch),
+                                contentDescription = "Fetch Model",
+                                tint = NeoColors.GeminiBlueDark,
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(
+                                text = if (isFetching) "Memuat..." else "Fetch Model",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = NeoColors.GeminiBlueDark
+                            )
+                        }
                     }
                 }
 
@@ -623,43 +718,42 @@ fun ProviderConfigDialog(
                     value = model,
                     onValueChange = { model = it },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth(),
-                    textStyle = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+                    textStyle = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.5.sp)
                 )
 
-                // List of Fetched Models Chip Selector
                 if (availableModels.isNotEmpty()) {
                     Text(
-                        text = "Model Tersedia di Server (${availableModels.size}):",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
+                        text = "Model Tersedia (${availableModels.size})",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
                         color = NeoColors.TextSecondary
                     )
                     LazyRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         items(availableModels) { m ->
-                            Box(
+                            val isSelected = model == m
+                            Surface(
                                 modifier = Modifier
-                                    .clickable { model = m }
-                                    .border(
-                                        width = if (model == m) 1.5.dp else 1.dp,
-                                        color = NeoColors.BorderDark,
-                                        shape = RoundedCornerShape(4.dp)
-                                    )
-                                    .background(
-                                        if (model == m) NeoColors.Cyan else Color(0xFFEEEEEE),
-                                        RoundedCornerShape(4.dp)
-                                    )
-                                    .padding(horizontal = 6.dp, vertical = 3.dp)
+                                    .clip(CircleShape)
+                                    .clickable { model = m },
+                                shape = CircleShape,
+                                color = if (isSelected) NeoColors.GeminiBlueContainer else NeoColors.SurfaceContainer,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (isSelected) NeoColors.GeminiBlue.copy(alpha = 0.4f) else NeoColors.Hairline
+                                )
                             ) {
                                 Text(
                                     text = m,
-                                    fontSize = 10.sp,
+                                    fontSize = 11.sp,
                                     fontFamily = FontFamily.Monospace,
-                                    fontWeight = if (model == m) FontWeight.Bold else FontWeight.Normal,
-                                    color = NeoColors.BorderDark
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = if (isSelected) Color(0xFF041E49) else NeoColors.TextPrimary,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                 )
                             }
                         }
@@ -669,18 +763,19 @@ fun ProviderConfigDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onSave(apiKey, baseUrl, model, availableModels) },
-                colors = ButtonDefaults.buttonColors(containerColor = NeoColors.Yellow)
+                onClick = { onSave(apiKey, baseUrl, model, isCustomEndpoint, availableModels) },
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(containerColor = NeoColors.GeminiBlue)
             ) {
-                Text("Simpan", color = NeoColors.BorderDark, fontWeight = FontWeight.Bold)
+                Text("Simpan", color = Color.White, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Batal", color = NeoColors.BorderDark)
+                Text("Batal", color = NeoColors.TextSecondary)
             }
         },
-        shape = shape,
+        shape = RoundedCornerShape(24.dp),
         containerColor = NeoColors.Surface
     )
 }

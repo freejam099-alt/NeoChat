@@ -1,5 +1,8 @@
 package com.deepwiki.app.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 enum class ThinkingEffort(
     val code: String,
     val label: String,

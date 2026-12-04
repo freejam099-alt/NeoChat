@@ -3,23 +3,29 @@ package com.deepwiki.app.ui
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deepwiki.app.R
-import com.deepwiki.app.theme.NeoBrutalistTheme
+import com.deepwiki.app.theme.GeminiNeuralTheme
+import com.deepwiki.app.theme.ExpressiveMotion
 import com.deepwiki.app.theme.NeoColors
 import com.deepwiki.app.ui.components.NavigationTab
 import com.deepwiki.app.ui.components.NeoFloatingNavbar
@@ -32,20 +38,23 @@ class MainActivity : ComponentActivity() {
 
     private val chatViewModel: ChatViewModel by viewModels()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+        override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
 
         setContent {
             val uiState by chatViewModel.uiState.collectAsState()
             var currentTab by remember { mutableStateOf(NavigationTab.CHAT) }
+            val isImeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
-            NeoBrutalistTheme(
+            GeminiNeuralTheme(
                 fontOption = uiState.settings.customFont
             ) {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
+                    contentWindowInsets = WindowInsets(0, 0, 0, 0),
                     topBar = {
-                        DeepWikiTopBar(currentTab = currentTab)
+                        DeepWikiTopBar(activeProviderName = uiState.activeProvider.displayName)
                     },
                     containerColor = NeoColors.Background
                 ) { innerPadding ->
@@ -54,7 +63,6 @@ class MainActivity : ComponentActivity() {
                             .fillMaxSize()
                             .padding(innerPadding)
                     ) {
-                        // Main Tab Views
                         when (currentTab) {
                             NavigationTab.CHAT -> {
                                 ChatScreen(
@@ -65,31 +73,69 @@ class MainActivity : ComponentActivity() {
                                     onStopStreaming = { chatViewModel.stopStreaming() },
                                     onToggleWebSearch = { chatViewModel.toggleWebSearch() },
                                     onThinkingEffortChanged = { chatViewModel.setThinkingEffort(it) },
-                                    onFetchModels = { chatViewModel.fetchModelsForProvider(it) }
+                                    onFetchModels = { chatViewModel.fetchModelsForProvider(it) },
+                                    onClearHistory = { chatViewModel.clearChatHistory() }
                                 )
                             }
                             NavigationTab.TOOLS -> {
                                 ToolsScreen(
-                                    toolExecutor = chatViewModel.toolExecutor
+                                    toolExecutor = chatViewModel.toolExecutor,
+                                    mcpServers = uiState.mcpServers,
+                                    mcpHealthResults = uiState.mcpHealthResults,
+                                    onAddMcpServer = { name, url, token ->
+                                        chatViewModel.addCustomMcpServer(name, url, token)
+                                    },
+                                    onToggleMcpServer = { id, enabled ->
+                                        chatViewModel.toggleMcpServer(id, enabled)
+                                    },
+                                    onRemoveMcpServer = { id ->
+                                        chatViewModel.removeMcpServer(id)
+                                    },
+                                    onCheckMcpHealth = { id ->
+                                        chatViewModel.checkMcpServerHealth(id)
+                                    }
                                 )
                             }
                             NavigationTab.SETTINGS -> {
                                 SettingsScreen(
                                     settings = uiState.settings,
                                     onUpdateSettings = { chatViewModel.updateSettings(it) },
-                                    onFetchModels = { provider, callback ->
-                                        chatViewModel.fetchModelsForProvider(provider, callback)
+                                    onClearHistory = { chatViewModel.clearChatHistory() },
+                                    onFetchModels = { provider, apiKey, baseUrl, isCustom, callback ->
+                                        chatViewModel.fetchModelsForProvider(
+                                            provider = provider,
+                                            apiKeyOverride = apiKey,
+                                            baseUrlOverride = baseUrl,
+                                            isCustomOverride = isCustom,
+                                            onComplete = callback
+                                        )
                                     }
                                 )
                             }
                         }
 
-                        // Floating Neo-Brutalist Navbar positioned at the bottom
-                        NeoFloatingNavbar(
-                            currentTab = currentTab,
-                            onTabSelected = { currentTab = it },
-                            modifier = Modifier.align(Alignment.BottomCenter)
-                        )
+                        // Floating Rounded Navbar hides smoothly with M3 Expressive motion when IME rises
+                        AnimatedVisibility(
+                            visible = !isImeVisible,
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                            enter = slideInVertically(
+                                initialOffsetY = { it },
+                                animationSpec = ExpressiveMotion.defaultSpatial()
+                            ) + fadeIn(
+                                animationSpec = ExpressiveMotion.fastEffects()
+                            ),
+                            exit = slideOutVertically(
+                                targetOffsetY = { it },
+                                animationSpec = ExpressiveMotion.fastSpatial()
+                            ) + fadeOut(
+                                animationSpec = ExpressiveMotion.fastEffects()
+                            )
+                        ) {
+                            NeoFloatingNavbar(
+                                currentTab = currentTab,
+                                onTabSelected = { currentTab = it }
+                            )
+                        }
                     }
                 }
             }
@@ -98,11 +144,11 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun DeepWikiTopBar(currentTab: NavigationTab) {
+fun DeepWikiTopBar(activeProviderName: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(NeoColors.Yellow)
+            .background(NeoColors.Surface)
             .statusBarsPadding()
     ) {
         Row(
@@ -113,65 +159,45 @@ fun DeepWikiTopBar(currentTab: NavigationTab) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // DeepWiki Brand Icon (Vector XML only, 22dp inside 32dp container)
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .border(2.dp, NeoColors.BorderDark, RoundedCornerShape(6.dp))
-                        .background(NeoColors.Surface, RoundedCornerShape(6.dp))
-                        .padding(4.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_deepwiki_logo),
-                        contentDescription = "DeepWiki Logo",
-                        tint = NeoColors.BorderDark,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_deepwiki_logo),
+                    contentDescription = "DeepWiki Sparkle",
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(26.dp)
+                )
 
                 Spacer(modifier = Modifier.width(10.dp))
 
                 Column {
                     Text(
-                        text = "DEEPWIKI",
-                        fontWeight = FontWeight.Black,
-                        fontSize = 16.sp,
-                        letterSpacing = 1.sp,
-                        color = NeoColors.BorderDark
+                        text = "DeepWiki",
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 18.sp,
+                        color = NeoColors.TextPrimary
                     )
                     Text(
-                        text = "NEO-BRUTALIST AI KNOWLEDGE ENGINE",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 8.5.sp,
-                        color = NeoColors.BorderDark.copy(alpha = 0.8f)
+                        text = activeProviderName,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 11.5.sp,
+                        color = NeoColors.TextSecondary
                     )
                 }
             }
 
-            // Status Badge without emojis
-            Box(
-                modifier = Modifier
-                    .border(1.5.dp, NeoColors.BorderDark, RoundedCornerShape(4.dp))
-                    .background(NeoColors.Cyan, RoundedCornerShape(4.dp))
-                    .padding(horizontal = 8.dp, vertical = 3.dp)
+            Surface(
+                shape = CircleShape,
+                color = NeoColors.GeminiBlueSoft
             ) {
                 Text(
-                    text = "v1.1 [ONLINE]",
-                    fontWeight = FontWeight.Black,
-                    fontSize = 10.sp,
-                    fontFamily = FontFamily.Monospace,
-                    color = NeoColors.BorderDark
+                    text = "Neural",
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 11.5.sp,
+                    color = NeoColors.GeminiBlueDark,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                 )
             }
         }
 
-        // Hard bottom border
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(2.5.dp)
-                .background(NeoColors.BorderDark)
-        )
+        HorizontalDivider(thickness = 1.dp, color = NeoColors.Hairline)
     }
 }

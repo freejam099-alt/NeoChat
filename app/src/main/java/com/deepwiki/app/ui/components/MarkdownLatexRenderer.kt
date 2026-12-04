@@ -1,17 +1,20 @@
 package com.deepwiki.app.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,9 +30,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deepwiki.app.theme.LocalNeoStyle
 import com.deepwiki.app.theme.NeoColors
+import kotlinx.coroutines.delay
+
+private val NUMBERED_LIST_REGEX = Regex("""^(\d+)\.\s+(.*)$""")
+private val TABLE_SEPARATOR_REGEX = Regex("""^\|[\s:\-|]+\|$""")
+private val CURRENCY_PREFIX_REGEX = Regex("""^\d+([.,]\d+)?(\s|$)""")
 
 /**
- * Rich Markdown & LaTeX Math Renderer styled for Neo-Brutalism.
+ * Gemini-style clean editorial Markdown & readable LaTeX Math Renderer.
  */
 @Composable
 fun MarkdownLatexRenderer(
@@ -38,7 +46,6 @@ fun MarkdownLatexRenderer(
     enableLatex: Boolean = true
 ) {
     val lines = markdownText.lines()
-    val scrollState = rememberScrollState()
 
     Column(modifier = modifier.fillMaxWidth()) {
         var inCodeBlock = false
@@ -54,14 +61,15 @@ fun MarkdownLatexRenderer(
         var i = 0
         while (i < lines.size) {
             val line = lines[i]
+            val trimmed = line.trim()
 
             // Display LaTeX block: $$ ... $$
-            if (enableLatex && line.trim().startsWith("$$") && line.trim().endsWith("$$") && line.trim().length > 4) {
-                val formula = line.trim().removePrefix("$$").removeSuffix("$$").trim()
+            if (enableLatex && trimmed.startsWith("$$") && trimmed.endsWith("$$") && trimmed.length > 4) {
+                val formula = trimmed.removePrefix("$$").removeSuffix("$$").trim()
                 LatexDisplayBlock(formula)
                 i++
                 continue
-            } else if (enableLatex && line.trim() == "$$") {
+            } else if (enableLatex && trimmed == "$$") {
                 if (inLatexBlock) {
                     LatexDisplayBlock(latexBuffer.toString().trim())
                     latexBuffer.clear()
@@ -78,14 +86,19 @@ fun MarkdownLatexRenderer(
             }
 
             // Code blocks: ```kotlin ... ```
-            if (line.trim().startsWith("```")) {
+            if (trimmed.startsWith("```")) {
                 if (inCodeBlock) {
                     NeoCodeBlock(codeLanguage, codeBuffer.toString().trimEnd())
                     codeBuffer.clear()
                     inCodeBlock = false
                 } else {
+                    if (inTable) {
+                        NeoTableBlock(tableLines, enableLatex)
+                        tableLines.clear()
+                        inTable = false
+                    }
                     inCodeBlock = true
-                    codeLanguage = line.trim().removePrefix("```").trim()
+                    codeLanguage = trimmed.removePrefix("```").trim()
                 }
                 i++
                 continue
@@ -98,88 +111,132 @@ fun MarkdownLatexRenderer(
             }
 
             // Tables: | Header | ... |
-            if (line.trim().startsWith("|") && line.trim().endsWith("|")) {
-                tableLines.add(line.trim())
+            if (trimmed.startsWith("|") && trimmed.endsWith("|") && trimmed.length >= 2) {
+                tableLines.add(trimmed)
                 inTable = true
                 i++
                 continue
             } else if (inTable) {
-                NeoTableBlock(tableLines)
+                NeoTableBlock(tableLines, enableLatex)
                 tableLines.clear()
                 inTable = false
             }
 
             // Horizontal Divider
-            if (line.trim() == "---" || line.trim() == "***") {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp)
-                        .height(2.5.dp)
-                        .background(NeoColors.BorderDark)
+            if (trimmed == "---" || trimmed == "***") {
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 10.dp),
+                    thickness = 1.dp,
+                    color = NeoColors.Hairline
                 )
                 i++
                 continue
             }
 
-            // Headers
+            val numberedMatch = NUMBERED_LIST_REGEX.matchEntire(trimmed)
+
             when {
                 line.startsWith("# ") -> {
                     Text(
-                        text = parseInlineMarkdown(line.removePrefix("# ")),
+                        text = parseInlineMarkdown(line.removePrefix("# "), enableLatex),
                         fontSize = 20.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
+                        lineHeight = 28.sp,
                         color = NeoColors.TextPrimary,
-                        modifier = Modifier.padding(top = 10.dp, bottom = 4.dp),
+                        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
                         fontFamily = LocalNeoStyle.current.fontFamily
                     )
                 }
                 line.startsWith("## ") -> {
                     Text(
-                        text = parseInlineMarkdown(line.removePrefix("## ")),
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        text = parseInlineMarkdown(line.removePrefix("## "), enableLatex),
+                        fontSize = 17.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 25.sp,
                         color = NeoColors.TextPrimary,
-                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+                        modifier = Modifier.padding(top = 10.dp, bottom = 4.dp),
                         fontFamily = LocalNeoStyle.current.fontFamily
                     )
                 }
                 line.startsWith("### ") -> {
                     Text(
-                        text = parseInlineMarkdown(line.removePrefix("### ")),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
+                        text = parseInlineMarkdown(line.removePrefix("### "), enableLatex),
+                        fontSize = 15.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 22.sp,
+                        color = NeoColors.TextPrimary,
+                        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
+                        fontFamily = LocalNeoStyle.current.fontFamily
+                    )
+                }
+                line.startsWith("#### ") -> {
+                    Text(
+                        text = parseInlineMarkdown(line.removePrefix("#### "), enableLatex),
+                        fontSize = 14.5.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = NeoColors.TextPrimary,
                         modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
                         fontFamily = LocalNeoStyle.current.fontFamily
                     )
                 }
                 line.startsWith("> ") -> {
-                    // Blockquote
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .background(NeoColors.Yellow.copy(alpha = 0.2f), RoundedCornerShape(4.dp))
-                            .border(width = 2.dp, color = NeoColors.BorderDark, shape = RoundedCornerShape(4.dp))
-                            .padding(8.dp)
+                            .padding(vertical = 6.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(NeoColors.SurfaceContainerLow)
+                            .padding(12.dp)
                     ) {
+                        Box(
+                            modifier = Modifier
+                                .width(3.dp)
+                                .height(20.dp)
+                                .background(NeoColors.GeminiBlue, RoundedCornerShape(2.dp))
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = parseInlineMarkdown(line.removePrefix("> ")),
-                            fontStyle = FontStyle.Italic,
-                            fontSize = 13.sp,
+                            text = parseInlineMarkdown(line.removePrefix("> "), enableLatex),
+                            fontSize = 14.sp,
+                            lineHeight = 21.sp,
+                            color = NeoColors.TextSecondary,
+                            fontFamily = LocalNeoStyle.current.fontFamily
+                        )
+                    }
+                }
+                trimmed.startsWith("- ") || trimmed.startsWith("* ") -> {
+                    Row(modifier = Modifier.padding(vertical = 3.dp, horizontal = 4.dp)) {
+                        Text(
+                            text = "•  ",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp,
+                            color = NeoColors.GeminiBlue
+                        )
+                        Text(
+                            text = parseInlineMarkdown(trimmed.substring(2), enableLatex),
+                            fontSize = 15.sp,
+                            lineHeight = 23.sp,
                             color = NeoColors.TextPrimary,
                             fontFamily = LocalNeoStyle.current.fontFamily
                         )
                     }
                 }
-                line.startsWith("- ") || line.startsWith("* ") -> {
-                    // Bullet list
-                    Row(modifier = Modifier.padding(vertical = 2.dp, horizontal = 4.dp)) {
-                        Text("▪ ", fontWeight = FontWeight.Black, color = NeoColors.BorderDark)
+                numberedMatch != null -> {
+                    val number = numberedMatch.groupValues[1]
+                    val itemText = numberedMatch.groupValues[2]
+                    Row(modifier = Modifier.padding(vertical = 3.dp, horizontal = 4.dp)) {
                         Text(
-                            text = parseInlineMarkdown(line.substring(2)),
-                            fontSize = 14.sp,
+                            text = "$number. ",
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 15.sp,
+                            lineHeight = 23.sp,
+                            color = NeoColors.TextPrimary,
+                            fontFamily = LocalNeoStyle.current.fontFamily
+                        )
+                        Text(
+                            text = parseInlineMarkdown(itemText, enableLatex),
+                            fontSize = 15.sp,
+                            lineHeight = 23.sp,
                             color = NeoColors.TextPrimary,
                             fontFamily = LocalNeoStyle.current.fontFamily
                         )
@@ -187,27 +244,26 @@ fun MarkdownLatexRenderer(
                 }
                 line.isNotBlank() -> {
                     Text(
-                        text = parseInlineMarkdown(line),
-                        fontSize = 14.sp,
-                        lineHeight = 21.sp,
+                        text = parseInlineMarkdown(line, enableLatex),
+                        fontSize = 15.sp,
+                        lineHeight = 23.sp,
                         color = NeoColors.TextPrimary,
-                        modifier = Modifier.padding(vertical = 2.dp),
+                        modifier = Modifier.padding(vertical = 3.dp),
                         fontFamily = LocalNeoStyle.current.fontFamily
                     )
                 }
                 else -> {
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
                 }
             }
             i++
         }
 
-        // Flush hanging blocks if any
         if (inCodeBlock && codeBuffer.isNotEmpty()) {
             NeoCodeBlock(codeLanguage, codeBuffer.toString().trimEnd())
         }
         if (inTable && tableLines.isNotEmpty()) {
-            NeoTableBlock(tableLines)
+            NeoTableBlock(tableLines, enableLatex)
         }
         if (inLatexBlock && latexBuffer.isNotEmpty()) {
             LatexDisplayBlock(latexBuffer.toString().trim())
@@ -216,167 +272,231 @@ fun MarkdownLatexRenderer(
 }
 
 /**
- * Neo-Brutalist Code Block with copy action
+ * Gemini-style Dark Rounded Code Block with copy feedback
  */
 @Composable
 fun NeoCodeBlock(language: String, code: String) {
     val clipboardManager = LocalClipboardManager.current
-    val shape = RoundedCornerShape(8.dp)
+    var copied by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
-            .border(2.dp, NeoColors.BorderDark, shape)
-            .background(NeoColors.SurfaceDark, shape)
-            .clip(shape)
-    ) {
-        // Header
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(NeoColors.BorderDark)
-                .padding(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = (language.ifBlank { "code" }).uppercase(),
-                color = NeoColors.Yellow,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace
-            )
-            IconButton(
-                onClick = { clipboardManager.setText(AnnotatedString(code)) },
-                modifier = Modifier.size(24.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.ContentCopy,
-                    contentDescription = "Salin Kode",
-                    tint = Color.White,
-                    modifier = Modifier.size(14.dp)
-                )
-            }
+    LaunchedEffect(copied) {
+        if (copied) {
+            delay(1800)
+            copied = false
         }
-        // Code content
-        Text(
-            text = code,
-            color = Color(0xFFF1F1F1),
-            fontFamily = FontFamily.Monospace,
-            fontSize = 12.5.sp,
-            modifier = Modifier
-                .horizontalScroll(rememberScrollState())
-                .padding(12.dp)
-        )
     }
-}
 
-/**
- * Neo-Brutalist Table Block
- */
-@Composable
-fun NeoTableBlock(lines: List<String>) {
-    val scrollState = rememberScrollState()
-    val shape = RoundedCornerShape(6.dp)
-
-    Box(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp)
-            .border(2.dp, NeoColors.BorderDark, shape)
-            .background(NeoColors.Surface, shape)
-            .clip(shape)
-            .horizontalScroll(scrollState)
+            .padding(vertical = 8.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = NeoColors.SurfaceDark
     ) {
-        Column(modifier = Modifier.padding(4.dp)) {
-            lines.forEachIndexed { index, rawRow ->
-                // Skip markdown delimiter line | :--- | :--- |
-                if (rawRow.contains("---")) return@forEachIndexed
-
-                val cells = rawRow.split("|")
-                    .map { it.trim() }
-                    .filter { it.isNotEmpty() }
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(if (index == 0) NeoColors.Yellow else Color.Transparent)
-                        .padding(horizontal = 8.dp, vertical = 6.dp)
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color(0xFF2B2C2E))
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = language.ifBlank { "code" }.lowercase(),
+                    color = Color(0xFFC4C7C5),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    fontFamily = FontFamily.Monospace
+                )
+                IconButton(
+                    onClick = {
+                        clipboardManager.setText(AnnotatedString(code))
+                        copied = true
+                    },
+                    modifier = Modifier.size(26.dp)
                 ) {
-                    cells.forEach { cell ->
-                        Text(
-                            text = parseInlineMarkdown(cell),
-                            fontSize = 12.5.sp,
-                            fontWeight = if (index == 0) FontWeight.Bold else FontWeight.Normal,
-                            color = NeoColors.TextPrimary,
-                            modifier = Modifier
-                                .widthIn(min = 90.dp)
-                                .padding(end = 12.dp)
-                        )
-                    }
-                }
-                if (index < lines.size - 1) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(1.dp)
-                            .background(NeoColors.BorderDark.copy(alpha = 0.3f))
+                    Icon(
+                        imageVector = if (copied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                        contentDescription = "Salin Kode",
+                        tint = if (copied) Color(0xFF81C995) else Color(0xFFC4C7C5),
+                        modifier = Modifier.size(15.dp)
                     )
                 }
             }
+            Text(
+                text = code,
+                color = Color(0xFFE3E3E3),
+                fontFamily = FontFamily.Monospace,
+                fontSize = 13.sp,
+                lineHeight = 19.sp,
+                modifier = Modifier
+                    .horizontalScroll(rememberScrollState())
+                    .padding(14.dp)
+            )
         }
     }
 }
 
 /**
- * Neo-Brutalist Display LaTeX Math Block
+ * Gemini-style Clean Rounded Table Block
+ */
+@Composable
+fun NeoTableBlock(lines: List<String>, enableLatex: Boolean = true) {
+    val scrollState = rememberScrollState()
+    val dataRows = lines.filterNot { raw ->
+        TABLE_SEPARATOR_REGEX.matches(raw) && raw.contains("-")
+    }
+    if (dataRows.isEmpty()) return
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        shape = RoundedCornerShape(14.dp),
+        color = NeoColors.Surface,
+        border = BorderStroke(1.dp, NeoColors.Hairline)
+    ) {
+        Box(modifier = Modifier.horizontalScroll(scrollState)) {
+            Column {
+                dataRows.forEachIndexed { index, rawRow ->
+                    val cells = rawRow
+                        .removePrefix("|")
+                        .removeSuffix("|")
+                        .split("|")
+                        .map { it.trim() }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(if (index == 0) NeoColors.SurfaceContainer else Color.Transparent)
+                            .padding(horizontal = 12.dp, vertical = 10.dp)
+                    ) {
+                        cells.forEach { cell ->
+                            Text(
+                                text = parseInlineMarkdown(cell, enableLatex),
+                                fontSize = 13.sp,
+                                fontWeight = if (index == 0) FontWeight.SemiBold else FontWeight.Normal,
+                                color = NeoColors.TextPrimary,
+                                modifier = Modifier
+                                    .widthIn(min = 96.dp)
+                                    .padding(end = 14.dp)
+                            )
+                        }
+                    }
+                    if (index < dataRows.size - 1) {
+                        HorizontalDivider(thickness = 1.dp, color = NeoColors.Hairline)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Clean Display LaTeX Math Block that formats common LaTeX commands into readable math notation.
  */
 @Composable
 fun LatexDisplayBlock(formula: String) {
-    val shape = RoundedCornerShape(8.dp)
-    Column(
+    val formatted = remember(formula) { formatLatexToReadable(formula) }
+
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp)
-            .border(2.dp, NeoColors.BorderDark, shape)
-            .background(Color(0xFFF3F4F6), shape)
-            .padding(10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(vertical = 8.dp),
+        shape = RoundedCornerShape(14.dp),
+        color = NeoColors.SurfaceContainerLow,
+        border = BorderStroke(1.dp, NeoColors.Hairline)
     ) {
-        Text(
-            text = "LATEX FORMULA",
-            fontSize = 9.sp,
-            fontWeight = FontWeight.Bold,
-            color = NeoColors.TextSecondary,
-            fontFamily = FontFamily.Monospace
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = formula,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.SemiBold,
-            fontFamily = FontFamily.Serif,
-            color = NeoColors.BorderDark,
-            modifier = Modifier.horizontalScroll(rememberScrollState())
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = formatted,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+                fontFamily = FontFamily.Serif,
+                color = NeoColors.TextPrimary
+            )
+        }
     }
+}
+
+/**
+ * Converts common LaTeX expressions into clean Unicode mathematical notation
+ * so users never see raw ugly backslashes like \mathrm{Attention} or \frac.
+ */
+fun formatLatexToReadable(raw: String): String {
+    var s = raw.trim()
+
+    // Convert \frac{a}{b} -> (a) / (b)
+    val fracRegex = Regex("""\\frac\{([^{}]+)\}\{([^{}]+)\}""")
+    while (fracRegex.containsMatchIn(s)) {
+        s = fracRegex.replace(s) { m -> "${m.groupValues[1]} / ${m.groupValues[2]}" }
+    }
+
+    // Convert \sqrt{x} -> √(x)
+    s = Regex("""\\sqrt\{([^{}]+)\}""").replace(s) { m -> "√(${m.groupValues[1]})" }
+
+    // Unwrap text/style wrappers: \mathrm{...}, \mathbf{...}, \text{...}, \mathcal{...}
+    val styleRegex = Regex("""\\(?:mathrm|mathbf|mathit|text|textbf|mathcal|mathbb)\{([^{}]+)\}""")
+    while (styleRegex.containsMatchIn(s)) {
+        s = styleRegex.replace(s) { m -> m.groupValues[1] }
+    }
+
+    // Replace common LaTeX symbols with Unicode math glyphs
+    val replacements = listOf(
+        "\\left(" to "(", "\\right)" to ")",
+        "\\left[" to "[", "\\right]" to "]",
+        "\\left\\{" to "{", "\\right\\}" to "}",
+        "\\left|" to "|", "\\right|" to "|",
+        "\\|" to "‖",
+        "\\oint" to "∮", "\\iint" to "∬", "\\int" to "∫",
+        "\\sum" to "∑", "\\prod" to "∏",
+        "\\partial" to "∂", "\\nabla" to "∇", "\\infty" to "∞",
+        "\\cdot" to "·", "\\times" to "×", "\\div" to "÷", "\\pm" to "±",
+        "\\leq" to "≤", "\\geq" to "≥", "\\neq" to "≠", "\\approx" to "≈",
+        "\\rightarrow" to "→", "\\to" to "→", "\\Rightarrow" to "⇒",
+        "\\alpha" to "α", "\\beta" to "β", "\\gamma" to "γ", "\\delta" to "δ",
+        "\\epsilon" to "ε", "\\theta" to "θ", "\\lambda" to "λ", "\\mu" to "μ",
+        "\\pi" to "π", "\\sigma" to "σ", "\\Sigma" to "Σ", "\\Omega" to "Ω",
+        "\\omega" to "ω", "\\phi" to "φ", "\\hat{y}" to "ŷ", "\\bar{x}" to "x̄"
+    )
+    for ((k, v) in replacements) {
+        s = s.replace(k, v)
+    }
+
+    // Clean up simple ^{2} or _{i} braces
+    s = s.replace("^2", "²").replace("^3", "³").replace("^T", "ᵀ")
+    s = Regex("""_\{([^{}]+)\}""").replace(s) { m -> "_${m.groupValues[1]}" }
+    s = Regex("""\^\{([^{}]+)\}""").replace(s) { m -> "^${m.groupValues[1]}" }
+
+    return s.replace(Regex("""\s+"""), " ").trim()
 }
 
 /**
  * Parses bold **text**, italic *text*, inline code `code`, and inline LaTeX $math$
  */
-fun parseInlineMarkdown(text: String): AnnotatedString {
+fun parseInlineMarkdown(text: String, enableLatex: Boolean = true): AnnotatedString {
     return buildAnnotatedString {
         var idx = 0
         while (idx < text.length) {
             when {
-                // Inline LaTeX: $...$
-                text.startsWith("$", idx) && !text.startsWith("$$", idx) -> {
+                text[idx] == '\\' && idx + 1 < text.length && text[idx + 1] in charArrayOf('*', '$', '`', '\\') -> {
+                    append(text[idx + 1])
+                    idx += 2
+                }
+                enableLatex && text.startsWith("$", idx) && !text.startsWith("$$", idx) -> {
                     val end = text.indexOf('$', idx + 1)
-                    if (end != -1) {
-                        pushStyle(SpanStyle(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontWeight = FontWeight.Bold))
-                        append(text.substring(idx + 1, end))
+                    val inner = if (end != -1) text.substring(idx + 1, end) else ""
+                    val looksLikeCurrency = CURRENCY_PREFIX_REGEX.containsMatchIn(inner)
+                    if (end != -1 && inner.isNotBlank() && !inner.startsWith(" ") && !looksLikeCurrency) {
+                        pushStyle(SpanStyle(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontWeight = FontWeight.SemiBold))
+                        append(formatLatexToReadable(inner))
                         pop()
                         idx = end + 1
                     } else {
@@ -384,11 +504,10 @@ fun parseInlineMarkdown(text: String): AnnotatedString {
                         idx++
                     }
                 }
-                // Bold: **text**
                 text.startsWith("**", idx) -> {
                     val end = text.indexOf("**", idx + 2)
                     if (end != -1) {
-                        pushStyle(SpanStyle(fontWeight = FontWeight.Black))
+                        pushStyle(SpanStyle(fontWeight = FontWeight.Bold))
                         append(text.substring(idx + 2, end))
                         pop()
                         idx = end + 2
@@ -397,14 +516,13 @@ fun parseInlineMarkdown(text: String): AnnotatedString {
                         idx++
                     }
                 }
-                // Inline Code: `code`
                 text.startsWith("`", idx) -> {
                     val end = text.indexOf('`', idx + 1)
                     if (end != -1) {
                         pushStyle(SpanStyle(
                             fontFamily = FontFamily.Monospace,
-                            background = Color(0xFFE2E8F0),
-                            fontWeight = FontWeight.SemiBold
+                            background = NeoColors.SurfaceContainer,
+                            fontWeight = FontWeight.Medium
                         ))
                         append(" ${text.substring(idx + 1, end)} ")
                         pop()
@@ -414,7 +532,6 @@ fun parseInlineMarkdown(text: String): AnnotatedString {
                         idx++
                     }
                 }
-                // Italic: *text*
                 text.startsWith("*", idx) -> {
                     val end = text.indexOf('*', idx + 1)
                     if (end != -1) {

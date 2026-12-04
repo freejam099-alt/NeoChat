@@ -1,22 +1,32 @@
 package com.deepwiki.app.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.HourglassTop
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Error
+import androidx.compose.material.icons.rounded.HourglassTop
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -26,11 +36,11 @@ import com.deepwiki.app.R
 import com.deepwiki.app.model.ToolCallInfo
 import com.deepwiki.app.model.ToolStatus
 import com.deepwiki.app.theme.LocalNeoStyle
+import com.deepwiki.app.theme.ExpressiveMotion
 import com.deepwiki.app.theme.NeoColors
 
 /**
- * Neo-Brutalist Tool Execution Banner using exact Vector Asset ic_tool_call.xml and ic_web_search.xml.
- * No emojis used.
+ * Neural Expressive Gemini Tool Execution Chip/Card with M3 Expressive MotionScheme.
  */
 @Composable
 fun ToolCallView(
@@ -38,125 +48,159 @@ fun ToolCallView(
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(8.dp)
 
-    val (statusColor, statusIcon, statusText) = when (toolCall.status) {
-        ToolStatus.RUNNING -> Triple(NeoColors.Cyan, Icons.Default.HourglassTop, "MEMPROSES")
-        ToolStatus.COMPLETED -> Triple(NeoColors.Mint, Icons.Default.CheckCircle, "SUKSES")
-        ToolStatus.ERROR -> Triple(NeoColors.Coral, Icons.Default.Error, "GAGAL")
+    val (pillBg, pillText, statusIcon, statusLabel) = when (toolCall.status) {
+        ToolStatus.RUNNING -> Quad(NeoColors.GeminiBlueSoft, NeoColors.GeminiBlueDark, Icons.Rounded.HourglassTop, "Memproses")
+        ToolStatus.COMPLETED -> Quad(NeoColors.Mint, NeoColors.MintText, Icons.Rounded.CheckCircle, "Selesai")
+        ToolStatus.ERROR -> Quad(NeoColors.Coral, NeoColors.CoralText, Icons.Rounded.Error, "Gagal")
     }
 
-    Column(
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = ExpressiveMotion.fastSpatial(),
+        label = "toolChevron"
+    )
+
+    Surface(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
-            .border(2.dp, NeoColors.BorderDark, shape)
-            .background(statusColor.copy(alpha = 0.15f), shape)
-            .clip(shape)
+            .animateContentSize(
+                animationSpec = ExpressiveMotion.defaultSpatial()
+            ),
+        shape = RoundedCornerShape(18.dp),
+        color = NeoColors.SurfaceContainer,
+        border = BorderStroke(1.dp, NeoColors.Hairline)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { expanded = !expanded }
-                .padding(horizontal = 10.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // Vector Tool Call Icon requested by user
-                val toolIconRes = if (toolCall.toolName == "web_search") {
-                    R.drawable.ic_web_search
-                } else {
-                    R.drawable.ic_tool_call
-                }
-
-                Box(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .border(1.dp, NeoColors.BorderDark, RoundedCornerShape(4.dp))
-                        .background(NeoColors.Yellow, RoundedCornerShape(4.dp))
-                        .padding(3.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(id = toolIconRes),
-                        contentDescription = "Tool Call",
-                        tint = if (toolCall.toolName == "web_search") Color.Unspecified else NeoColors.BorderDark,
-                        modifier = Modifier.size(17.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "TOOL CALL:",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Black,
-                    color = NeoColors.BorderDark
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = toolCall.toolName,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
-                    color = NeoColors.BorderDark
-                )
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "$statusText (${toolCall.executionTimeMs}ms)",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = NeoColors.BorderDark
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Icon(
-                    imageVector = statusIcon,
-                    contentDescription = null,
-                    tint = NeoColors.BorderDark,
-                    modifier = Modifier.size(14.dp)
-                )
-            }
-        }
-
-        AnimatedVisibility(visible = expanded) {
-            Column(
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.White)
-                    .border(width = 1.dp, color = NeoColors.BorderDark.copy(alpha = 0.3f))
-                    .padding(8.dp)
+                    .clickable { expanded = !expanded }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    text = "Parameter Input JSON:",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = NeoColors.TextSecondary
-                )
-                Text(
-                    text = toolCall.arguments,
-                    fontSize = 11.sp,
-                    fontFamily = FontFamily.Monospace,
-                    color = NeoColors.TextPrimary
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    val toolIconRes = if (toolCall.toolName == "web_search") {
+                        R.drawable.ic_web_search
+                    } else {
+                        R.drawable.ic_tool_call
+                    }
 
-                if (toolCall.result != null) {
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(NeoColors.Surface),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(id = toolIconRes),
+                            contentDescription = "Tool",
+                            tint = if (toolCall.toolName == "web_search") Color.Unspecified else NeoColors.GeminiBlueDark,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = "Output Eksekusi:",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = NeoColors.TextSecondary
-                    )
-                    Text(
-                        text = toolCall.result,
-                        fontSize = 11.sp,
+                        text = toolCall.toolName,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
                         fontFamily = FontFamily.Monospace,
                         color = NeoColors.TextPrimary
                     )
+                }
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(pillBg)
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = statusIcon,
+                            contentDescription = null,
+                            tint = pillText,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "$statusLabel · ${toolCall.executionTimeMs}ms",
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = pillText,
+                            fontFamily = LocalNeoStyle.current.fontFamily
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_gemini_chevron),
+                        contentDescription = null,
+                        tint = NeoColors.TextSecondary,
+                        modifier = Modifier
+                            .size(18.dp)
+                            .graphicsLayer { rotationZ = chevronRotation }
+                    )
+                }
+            }
+
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically(
+                    animationSpec = ExpressiveMotion.defaultSpatial()
+                ) + fadeIn(
+                    animationSpec = ExpressiveMotion.fastEffects()
+                ),
+                exit = shrinkVertically(
+                    animationSpec = ExpressiveMotion.defaultSpatial()
+                ) + fadeOut(
+                    animationSpec = ExpressiveMotion.fastEffects()
+                )
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(NeoColors.Surface)
+                        .padding(12.dp)
+                ) {
+                    Text(
+                        text = "Parameter",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = NeoColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = toolCall.arguments,
+                        fontSize = 11.5.sp,
+                        fontFamily = FontFamily.Monospace,
+                        color = NeoColors.TextPrimary
+                    )
+
+                    if (toolCall.result != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Output",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = NeoColors.TextSecondary
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = toolCall.result,
+                            fontSize = 11.5.sp,
+                            fontFamily = FontFamily.Monospace,
+                            color = NeoColors.TextPrimary
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)

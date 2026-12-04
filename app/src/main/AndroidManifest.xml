@@ -10,7 +10,8 @@
         android:label="@string/app_name"
         android:roundIcon="@drawable/ic_deepwiki_logo"
         android:supportsRtl="true"
-        android:theme="@style/Theme.DeepWiki">
+        android:theme="@style/Theme.DeepWiki"
+        android:usesCleartextTraffic="true">
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"

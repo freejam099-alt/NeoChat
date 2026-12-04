@@ -1,14 +1,19 @@
 package com.deepwiki.app.theme
 
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -24,86 +30,72 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Neo-Brutalist Container with Hard Drop Shadow and Thick Border.
- * Corner is 60% square, 40% rounded (squircle feeling with 10.dp radius).
+ * Gemini-style Tonal Surface Card with subtle hairline border and soft corners.
  */
 @Composable
 fun NeoCard(
     modifier: Modifier = Modifier,
-    backgroundColor: Color = NeoColors.Surface,
-    borderColor: Color = NeoColors.BorderDark,
-    shadowColor: Color = NeoColors.BorderDark,
+    backgroundColor: Color = NeoColors.SurfaceContainerLow,
+    borderColor: Color = NeoColors.Hairline,
     cornerRadius: Dp = LocalNeoStyle.current.cornerRadius,
-    borderWidth: Dp = LocalNeoStyle.current.borderWidth,
-    shadowOffset: Dp = LocalNeoStyle.current.shadowOffset,
+    borderWidth: Dp = 1.dp,
     content: @Composable BoxScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(cornerRadius)
-
-    Box(modifier = modifier) {
-        // Hard Shadow layer
-        if (shadowOffset > 0.dp) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .offset(x = shadowOffset, y = shadowOffset)
-                    .background(shadowColor, shape)
-            )
-        }
-        // Surface layer
-        Box(
-            modifier = Modifier
-                .border(borderWidth, borderColor, shape)
-                .background(backgroundColor, shape)
-                .clip(shape),
-            content = content
-        )
+    Surface(
+        modifier = modifier,
+        shape = shape,
+        color = backgroundColor,
+        border = BorderStroke(borderWidth, borderColor),
+        tonalElevation = 0.dp
+    ) {
+        Box(content = content)
     }
 }
 
 /**
- * Tactile Neo-Brutalist Button with click animation (shadow collapses on press)
+ * Physics-based Spring Pill Button (Gemini style)
  */
 @Composable
 fun NeoButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    backgroundColor: Color = NeoColors.Yellow,
-    textColor: Color = NeoColors.BorderDark,
+    backgroundColor: Color = NeoColors.GeminiBlue,
+    textColor: Color = Color.White,
     icon: ImageVector? = null,
     enabled: Boolean = true,
-    paddingValues: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+    paddingValues: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val shadowOffset = if (isPressed) 1.dp else 4.dp
-    val shape = RoundedCornerShape(LocalNeoStyle.current.cornerRadius)
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed && enabled) 0.95f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "btnScale"
+    )
 
-    Box(
+    Surface(
         modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(CircleShape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 enabled = enabled,
                 onClick = onClick
-            )
+            ),
+        shape = CircleShape,
+        color = if (enabled) backgroundColor else NeoColors.SurfaceContainerHigh
     ) {
-        // Shadow
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .offset(x = shadowOffset, y = shadowOffset)
-                .background(NeoColors.BorderDark, shape)
-        )
-        // Button surface
         Row(
-            modifier = Modifier
-                .offset(x = if (isPressed) 2.dp else 0.dp, y = if (isPressed) 2.dp else 0.dp)
-                .border(LocalNeoStyle.current.borderWidth, NeoColors.BorderDark, shape)
-                .background(if (enabled) backgroundColor else Color(0xFFCCCCCC), shape)
-                .clip(shape)
-                .padding(paddingValues),
+            modifier = Modifier.padding(paddingValues),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
@@ -111,15 +103,15 @@ fun NeoButton(
                 Icon(
                     imageVector = icon,
                     contentDescription = text,
-                    tint = textColor,
+                    tint = if (enabled) textColor else NeoColors.TextMuted,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
             }
             Text(
                 text = text,
-                color = textColor,
-                fontWeight = FontWeight.Bold,
+                color = if (enabled) textColor else NeoColors.TextMuted,
+                fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp,
                 fontFamily = LocalNeoStyle.current.fontFamily
             )
@@ -128,7 +120,7 @@ fun NeoButton(
 }
 
 /**
- * Neo-Brutalist Icon Button
+ * Physics-based Spring Circular Icon Button (Gemini style)
  */
 @Composable
 fun NeoIconButton(
@@ -136,40 +128,38 @@ fun NeoIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
-    backgroundColor: Color = NeoColors.Surface,
-    tint: Color = NeoColors.BorderDark,
+    backgroundColor: Color = NeoColors.GeminiBlue,
+    tint: Color = Color.White,
     size: Dp = 40.dp
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val shape = RoundedCornerShape(LocalNeoStyle.current.cornerRadius)
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.88f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "iconBtnScale"
+    )
 
-    Box(
+    Surface(
         modifier = modifier
             .size(size)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(CircleShape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onClick
-            )
+            ),
+        shape = CircleShape,
+        color = backgroundColor
     ) {
-        // Shadow
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .offset(x = if (isPressed) 1.dp else 3.dp, y = if (isPressed) 1.dp else 3.dp)
-                .background(NeoColors.BorderDark, shape)
-        )
-        // Icon Surface
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .offset(x = if (isPressed) 2.dp else 0.dp, y = if (isPressed) 2.dp else 0.dp)
-                .border(LocalNeoStyle.current.borderWidth, NeoColors.BorderDark, shape)
-                .background(backgroundColor, shape)
-                .clip(shape),
-            contentAlignment = Alignment.Center
-        ) {
+        Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
@@ -181,33 +171,33 @@ fun NeoIconButton(
 }
 
 /**
- * Neo-Brutalist Badge / Chip
+ * Gemini-style Pill Badge / Chip
  */
 @Composable
 fun NeoBadge(
     text: String,
     modifier: Modifier = Modifier,
-    backgroundColor: Color = NeoColors.Yellow,
-    textColor: Color = NeoColors.BorderDark,
+    backgroundColor: Color = NeoColors.SurfaceContainer,
+    textColor: Color = NeoColors.TextPrimary,
     icon: (@Composable () -> Unit)? = null
 ) {
-    val shape = RoundedCornerShape(6.dp)
     Row(
         modifier = modifier
-            .border(1.5.dp, NeoColors.BorderDark, shape)
-            .background(backgroundColor, shape)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .clip(CircleShape)
+            .background(backgroundColor)
+            .border(1.dp, NeoColors.Hairline, CircleShape)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
             icon()
-            Spacer(modifier = Modifier.width(4.dp))
+            Spacer(modifier = Modifier.width(6.dp))
         }
         Text(
             text = text,
             color = textColor,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 11.5.sp,
+            fontWeight = FontWeight.Medium,
             fontFamily = LocalNeoStyle.current.fontFamily
         )
     }

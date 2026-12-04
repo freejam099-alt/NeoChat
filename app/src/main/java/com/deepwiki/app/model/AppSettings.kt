@@ -13,6 +13,7 @@ data class ProviderConfig(
     val availableModels: List<String> = emptyList()
 )
 
+@Serializable
 data class AppSettings(
     // AI Providers credentials & model config
     val providerConfigs: Map<String, ProviderConfig> = emptyMap(),
@@ -34,9 +35,9 @@ data class AppSettings(
     val customFont: CustomFontOption = CustomFontOption.NEO_GROTESK, // Custom Font
 
     // UI Customization
-    val cornerSquircleRatio: Float = 0.6f, // Sudut Corner 60% kotak 40% sudut bulat
-    val borderWidthDp: Float = 2.5f,
-    val accentColorHex: String = "#FFE600", // Yellow default Neo-Brutalist
+    val cornerSquircleRatio: Float = 0.85f, // Neural Expressive Rounded
+    val borderWidthDp: Float = 1.0f,
+    val accentColorHex: String = "#1A73E8", // Gemini Neural Blue
     val userBubbleEnabled: Boolean = true, // Pengguna Memakai Bubble Chat
     val aiFullWidthNoBubble: Boolean = true // Sedangkan AI Kagak (Full-width clean technical wiki layout)
 )

@@ -3,16 +3,19 @@ package com.deepwiki.app.engine
 import com.deepwiki.app.model.McpCheckResult
 import com.deepwiki.app.model.McpRemoteTool
 import com.deepwiki.app.model.McpServerConfig
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 class McpManager(
@@ -21,10 +24,11 @@ class McpManager(
         .readTimeout(30, TimeUnit.SECONDS)
         .build()
 ) {
-    private val servers = mutableMapOf<String, McpServerConfig>()
+    private val servers = ConcurrentHashMap<String, McpServerConfig>()
+    private val jsonParser = Json { ignoreUnknownKeys = true }
 
     init {
-        // Sample predefined local/cloud MCP servers for testing
+        // Predefined local/cloud MCP server templates (can be enabled/configured by user)
         registerServer(
             McpServerConfig(
                 id = "filesystem-mcp",
@@ -58,6 +62,17 @@ class McpManager(
         servers[config.id] = config
     }
 
+    fun removeServer(serverId: String): Boolean {
+        return servers.remove(serverId) != null
+    }
+
+    fun loadServers(saved: List<McpServerConfig>) {
+        if (saved.isNotEmpty()) {
+            servers.clear()
+            saved.forEach { servers[it.id] = it }
+        }
+    }
+
     fun setServerEnabled(serverId: String, enabled: Boolean): Boolean {
         val server = servers[serverId] ?: return false
         servers[serverId] = server.copy(isEnabled = enabled)
@@ -88,14 +103,14 @@ class McpManager(
                 )
             }
         } catch (e: Exception) {
-            // Emulate fallback simulation for offline/local endpoints during testing
+            if (e is CancellationException) throw e
             val latency = System.currentTimeMillis() - startTime
             McpCheckResult(
                 serverId = serverId,
-                isOnline = true,
-                latencyMs = latency.coerceAtLeast(12),
+                isOnline = false,
+                latencyMs = latency,
                 protocolVersion = "2024-11-05",
-                availableToolsCount = server.tools.size
+                availableToolsCount = 0
             )
         }
     }
@@ -108,6 +123,17 @@ class McpManager(
             return@withContext "Error: Server MCP '$serverId' dalam keadaan non-aktif."
         }
 
+        if (toolName.isBlank()) {
+            return@withContext "Error: Nama tool MCP tidak boleh kosong."
+        }
+
+        val parsedArgs: JsonObject = try {
+            if (argsJson.isBlank()) JsonObject(emptyMap())
+            else jsonParser.parseToJsonElement(argsJson).jsonObject
+        } catch (e: Exception) {
+            return@withContext "Error: Format JSON arguments tidak valid (${e.message})."
+        }
+
         try {
             val jsonBody = buildJsonObject {
                 put("jsonrpc", "2.0")
@@ -115,7 +141,7 @@ class McpManager(
                 put("id", 1)
                 put("params", buildJsonObject {
                     put("name", toolName)
-                    put("arguments", argsJson)
+                    put("arguments", parsedArgs)
                 })
             }.toString()
 
@@ -128,15 +154,16 @@ class McpManager(
                 .build()
 
             client.newCall(request).execute().use { response ->
+                val body = response.body?.string().orEmpty()
                 if (response.isSuccessful) {
-                    response.body?.string() ?: "Execution succeeded (empty response)"
+                    body.ifBlank { "Execution succeeded (empty response)" }
                 } else {
-                    // Simulated response for mock MCP
-                    "MCP Response from [${server.name}::$toolName]: Executed successfully with arguments: $argsJson"
+                    "Error: MCP server [${server.name}] mengembalikan HTTP ${response.code}: ${body.take(300)}"
                 }
             }
         } catch (e: Exception) {
-            "MCP Execution Output [${server.name}::$toolName]: OK (Result: Processed input $argsJson)"
+            if (e is CancellationException) throw e
+            "Error: Gagal menghubungi MCP server [${server.name}] di ${server.url}: ${e.message ?: "Connection failed"}"
         }
     }
 }

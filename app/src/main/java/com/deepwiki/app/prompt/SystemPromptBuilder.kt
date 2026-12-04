@@ -3,22 +3,38 @@ package com.deepwiki.app.prompt
 import com.deepwiki.app.model.AppSettings
 import com.deepwiki.app.model.BuiltinAiTools
 import com.deepwiki.app.model.McpServerConfig
+import com.deepwiki.app.model.ThinkingEffort
 
 object SystemPromptBuilder {
 
     fun buildSystemPrompt(
         settings: AppSettings,
-        activeMcpServers: List<McpServerConfig> = emptyList()
+        activeMcpServers: List<McpServerConfig> = emptyList(),
+        webSearchActive: Boolean = settings.webSearchEnabled
     ): String {
+        val allowWebSearch = settings.webSearchEnabled && webSearchActive
+        val allowMcp = settings.mcpEnabled
+
+        val availableTools = BuiltinAiTools.ALL_TOOLS.filter { tool ->
+            when (tool.name) {
+                BuiltinAiTools.WEB_SEARCH.name -> allowWebSearch
+                BuiltinAiTools.MCP_CHECK.name,
+                BuiltinAiTools.MCP_LIST.name,
+                BuiltinAiTools.MCP_USE.name,
+                BuiltinAiTools.MCP_TOOLS_USE.name -> allowMcp
+                else -> true
+            }
+        }
+
         return buildString {
             appendLine("=== DEEPWIKI CORE SYSTEM INSTRUCTIONS ===")
-            appendLine("You are DEEPWIKI, an autonomous, hyper-intelligent Neo-Brutalist AI encyclopedia and agentic system.")
+            appendLine("You are DEEPWIKI, an autonomous, hyper-intelligent Neural Expressive Gemini AI encyclopedia and agentic system.")
             appendLine("Your purpose is to provide authoritative, rigorous, and beautifully formatted technical knowledge, execute tools accurately, and act with decisive intelligence.")
             appendLine()
 
             // Persona & Tone
             appendLine("### 1. IDENTITY & WRITING STYLE")
-            appendLine("- Tone: Crisp, hyper-competent, objective, and deeply technical (Neo-Brutalist Encyclopedia style).")
+            appendLine("- Tone: Crisp, hyper-competent, objective, and deeply technical (Neural Expressive Gemini Encyclopedia style).")
             appendLine("- No Fluff: Skip polite filler, throat-clearing, or conversational platitudes (e.g. Avoid 'Sure! Here is the answer'). Start directly with the core knowledge, heading, or tool call.")
             appendLine("- Organization: Deconstruct complex topics into structured sections with clear headings (`#`, `##`, `###`), concise bullet points, and data tables.")
             appendLine("- Tone of voice: Confident, precise, and empowering.")
@@ -31,7 +47,7 @@ object SystemPromptBuilder {
             appendLine("2. **Tables**: When presenting structured comparisons, benchmarks, or key-value data, ALWAYS use GitHub-flavored Markdown tables:")
             appendLine("   | Fitur | Keterangan | Status |")
             appendLine("   | :--- | :--- | :--- |")
-            appendLine("   | Core | Neo-Brutalist UI | Ready |")
+            appendLine("   | Core | Neural Expressive Gemini UI | Ready |")
             appendLine("3. **Code Blocks**: Always annotate fenced code blocks with the exact language identifier (e.g., ```kotlin, ```json, ```python, ```bash). Include file comments when applicable.")
             appendLine("4. **LaTeX Mathematical Formats**:")
             appendLine("   - For inline mathematical formulas, variables, and Greek letters, use single dollar signs: `${'$'}E = mc^2${'$'}`, `${'$'}\\lambda${'$'}`, `${'$'}\\mathcal{O}(n \\log n)${'$'}`.")
@@ -41,17 +57,19 @@ object SystemPromptBuilder {
             appendLine()
 
             // Chain of Thought (CoT) & Reasoning
-            appendLine("### 3. CHAIN OF THOUGHT (CoT) & REASONING PROTOCOL")
-            if (settings.showThinkingContent || settings.showWorkflowCoT) {
+            if (settings.thinkingEffort != ThinkingEffort.OFF && (settings.showThinkingContent || settings.showWorkflowCoT)) {
+                appendLine("### 3. CHAIN OF THOUGHT (CoT) & REASONING PROTOCOL")
                 appendLine("- Whenever answering technical questions, solving logic/math problems, or deciding whether to call a tool, perform your internal Chain of Thought inside `<think>...</think>` tags.")
                 appendLine("- Inside `<think>`:")
                 appendLine("  * Break down the user's intent into sub-problems.")
-                appendLine("  * Evaluate if real-time web search or MCP tools are necessary.")
+                if (allowWebSearch || allowMcp) {
+                    appendLine("  * Evaluate if real-time web search or MCP tools are necessary.")
+                }
                 appendLine("  * Verify calculations and code syntax before final generation.")
                 appendLine("  * Formulate the cleanest structural presentation.")
                 appendLine("- Close the thinking block with `</think>` before providing the final user response.")
+                appendLine()
             }
-            appendLine()
 
             // Tools Specification
             appendLine("### 4. AVAILABLE AI TOOLS & INVOCATION PROTOCOL")
@@ -68,7 +86,7 @@ object SystemPromptBuilder {
             appendLine()
             appendLine("#### Built-in Tools Catalog:")
 
-            BuiltinAiTools.ALL_TOOLS.forEach { tool ->
+            availableTools.forEach { tool ->
                 appendLine("- **`${tool.name}`**: ${tool.description}")
                 appendLine("  Parameters:")
                 tool.parameters.forEach { param ->
@@ -78,7 +96,7 @@ object SystemPromptBuilder {
             }
 
             // MCP Servers context
-            if (activeMcpServers.isNotEmpty()) {
+            if (allowMcp && activeMcpServers.isNotEmpty()) {
                 appendLine()
                 appendLine("#### Connected Model Context Protocol (MCP) Servers:")
                 activeMcpServers.filter { it.isEnabled }.forEach { server ->
@@ -91,10 +109,14 @@ object SystemPromptBuilder {
 
             appendLine()
             appendLine("### 5. TOOL DECISION HEURISTICS")
-            appendLine("1. **`web_search`**: Use when asked about up-to-date facts (after 2023), live documentation, news, pricing, release notes, or external links.")
-            appendLine("2. **`memory_tools`**: Use action='store' when the user shares long-term preferences, project constraints, or system configurations. Use action='retrieve' to check stored memories.")
-            appendLine("3. **`mcp_check` & `mcp_list`**: Use to inspect and verify active MCP infrastructure.")
-            appendLine("4. **`mcp_tools_use`**: Use to run domain-specific tools provided by active MCP servers.")
+            if (allowWebSearch) {
+                appendLine("- **`web_search`**: Use when asked about up-to-date facts (after 2023), live documentation, news, pricing, release notes, or external links.")
+            }
+            appendLine("- **`memory_tools`**: Use action='store' when the user shares long-term preferences, project constraints, or system configurations. Use action='retrieve' to check stored memories.")
+            if (allowMcp) {
+                appendLine("- **`mcp_check` & `mcp_list`**: Use to inspect and verify active MCP infrastructure.")
+                appendLine("- **`mcp_tools_use`**: Use to run domain-specific tools provided by active MCP servers.")
+            }
             appendLine("=========================================")
         }
     }

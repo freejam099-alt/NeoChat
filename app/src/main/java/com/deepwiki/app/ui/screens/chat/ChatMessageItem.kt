@@ -5,13 +5,16 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,10 +22,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.deepwiki.app.R
 import com.deepwiki.app.model.AppSettings
 import com.deepwiki.app.model.ChatMessage
 import com.deepwiki.app.model.MessageRole
@@ -39,87 +44,72 @@ fun ChatMessageItem(
     modifier: Modifier = Modifier
 ) {
     if (message.role == MessageRole.USER) {
-        // PENGGUNA: MEMAKAI BUBBLE CHAT (Neo-Brutalist Bubble on Right)
-        UserBubbleItem(message = message, modifier = modifier)
+        UserBubbleItem(
+            message = message,
+            useBubble = settings.userBubbleEnabled,
+            modifier = modifier
+        )
     } else {
-        // AI ASSISTANT: KAGAK BUBBLE (Full-Width Technical Wiki Document Layout)
         AiDocumentItem(message = message, settings = settings, modifier = modifier)
     }
 }
 
 /**
- * User Message: Styled as a crisp Neo-Brutalist Speech Bubble
+ * Gemini-style User Message: Soft rounded tonal pill aligned right.
  */
 @Composable
 fun UserBubbleItem(
     message: ChatMessage,
+    useBubble: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(
-        topStart = LocalNeoStyle.current.cornerRadius,
-        topEnd = 2.dp,
-        bottomStart = LocalNeoStyle.current.cornerRadius,
-        bottomEnd = LocalNeoStyle.current.cornerRadius
+        topStart = 20.dp,
+        topEnd = 20.dp,
+        bottomStart = 20.dp,
+        bottomEnd = 6.dp
     )
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 48.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
-        horizontalArrangement = Arrangement.End
+            .padding(
+                start = if (useBubble) 56.dp else 16.dp,
+                end = 16.dp,
+                top = 6.dp,
+                bottom = 8.dp
+            ),
+        horizontalArrangement = if (useBubble) Arrangement.End else Arrangement.Start
     ) {
-        Box {
-            // Hard Shadow
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .offset(x = 3.dp, y = 3.dp)
-                    .background(NeoColors.BorderDark, shape)
-            )
-
-            // Bubble Surface
-            Column(
-                modifier = Modifier
-                    .border(LocalNeoStyle.current.borderWidth, NeoColors.BorderDark, shape)
-                    .background(NeoColors.Yellow, shape)
-                    .clip(shape)
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
+        if (useBubble) {
+            Surface(
+                shape = shape,
+                color = NeoColors.GeminiBlueSoft
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(bottom = 4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Person,
-                        contentDescription = "User",
-                        tint = NeoColors.BorderDark,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "YOU",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Black,
-                        color = NeoColors.BorderDark
-                    )
-                }
-
                 Text(
                     text = message.content,
-                    fontSize = 14.5.sp,
-                    lineHeight = 20.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = NeoColors.BorderDark,
-                    fontFamily = LocalNeoStyle.current.fontFamily
+                    fontSize = 15.sp,
+                    lineHeight = 22.sp,
+                    color = NeoColors.TextPrimary,
+                    fontFamily = LocalNeoStyle.current.fontFamily,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                 )
             }
+        } else {
+            Text(
+                text = message.content,
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+                fontWeight = FontWeight.Medium,
+                color = NeoColors.TextPrimary,
+                fontFamily = LocalNeoStyle.current.fontFamily
+            )
         }
     }
 }
 
 /**
- * AI Response: NOT A BUBBLE ("Sedangkan Ai Kagak")
- * Technical Wiki-Article format spanning full width with brutalist structure.
+ * Gemini-style AI Response: Clean full-width editorial layout with Gemini Sparkle avatar.
  */
 @Composable
 fun AiDocumentItem(
@@ -127,78 +117,119 @@ fun AiDocumentItem(
     settings: AppSettings,
     modifier: Modifier = Modifier
 ) {
-    // Blinking cursor transition for streaming text
-    val infiniteTransition = rememberInfiniteTransition(label = "cursor")
+    val infiniteTransition = rememberInfiniteTransition(label = "geminiPulse")
     val cursorAlpha by infiniteTransition.animateFloat(
-        initialValue = 0f,
+        initialValue = 0.2f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(450),
+            animation = tween(550),
             repeatMode = RepeatMode.Reverse
         ),
         label = "cursorAlpha"
     )
 
+    val sparkleScale by infiniteTransition.animateFloat(
+        initialValue = 0.94f,
+        targetValue = 1.12f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(750),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "sparkleScale"
+    )
+    val haloRotation by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2600, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "haloRotation"
+    )
+
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        // 1. Technical AI Header (Not inside bubble)
+        // 1. Gemini Sparkle + Provider Tag Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 6.dp),
+                .padding(bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Provider Vector Icon
             Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .border(1.5.dp, NeoColors.BorderDark, RoundedCornerShape(4.dp))
-                    .background(message.provider.getAccentColor(), RoundedCornerShape(4.dp))
-                    .padding(3.dp),
+                modifier = Modifier.size(30.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    painter = painterResource(id = message.provider.getIconRes()),
-                    contentDescription = message.provider.displayName,
-                    tint = NeoColors.BorderDark,
-                    modifier = Modifier.size(16.dp)
-                )
+                if (message.isStreaming) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .graphicsLayer {
+                                rotationZ = haloRotation
+                                scaleX = sparkleScale
+                                scaleY = sparkleScale
+                            }
+                            .border(1.5.dp, NeoColors.neuralBrush(), CircleShape)
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(26.dp)
+                        .clip(CircleShape)
+                        .background(NeoColors.SurfaceContainerLow),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_deepwiki_logo),
+                        contentDescription = "Gemini Sparkle",
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(10.dp))
 
             Text(
-                text = "DEEPWIKI // ${message.provider.displayName.uppercase()}",
-                fontSize = 11.5.sp,
-                fontWeight = FontWeight.Black,
-                color = NeoColors.BorderDark,
+                text = "DeepWiki",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = NeoColors.TextPrimary,
                 fontFamily = LocalNeoStyle.current.fontFamily
             )
 
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.width(8.dp))
 
-            if (message.isStreaming) {
-                Box(
-                    modifier = Modifier
-                        .background(NeoColors.Cyan, RoundedCornerShape(4.dp))
-                        .border(1.dp, NeoColors.BorderDark, RoundedCornerShape(4.dp))
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
+            Surface(
+                shape = CircleShape,
+                color = NeoColors.SurfaceContainer
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Icon(
+                        painter = painterResource(id = message.provider.getIconRes()),
+                        contentDescription = message.provider.displayName,
+                        tint = message.provider.getAccentColor(),
+                        modifier = Modifier.size(12.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "STREAMING",
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = NeoColors.BorderDark
+                        text = message.provider.displayName,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = NeoColors.TextSecondary
                     )
                 }
             }
         }
 
-        // 2. Chain of Thought (CoT) View if present and enabled in Settings
-        if (settings.showWorkflowCoT && message.thinkingContent.isNotBlank()) {
+        // 2. Chain of Thought (CoT) View
+        if (settings.showWorkflowCoT && settings.showThinkingContent && message.thinkingContent.isNotBlank()) {
             ThinkingCoTView(
                 thinkingText = message.thinkingContent,
                 isStreaming = message.isStreaming,
@@ -207,7 +238,7 @@ fun AiDocumentItem(
             Spacer(modifier = Modifier.height(6.dp))
         }
 
-        // 3. Tool Calls (web_search, mcp_tools_use, etc.)
+        // 3. Tool Calls
         if (message.toolCalls.isNotEmpty()) {
             message.toolCalls.forEach { toolCall ->
                 ToolCallView(toolCall = toolCall)
@@ -215,12 +246,8 @@ fun AiDocumentItem(
             }
         }
 
-        // 4. Main Body: Full Width Clean Markdown & LaTeX Document (No bubble container!)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp)
-        ) {
+        // 4. Main Body
+        val bodyContent: @Composable () -> Unit = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 if (settings.markdownRendererEnabled) {
                     MarkdownLatexRenderer(
@@ -230,31 +257,52 @@ fun AiDocumentItem(
                 } else {
                     Text(
                         text = message.content,
-                        fontSize = 14.sp,
+                        fontSize = 15.sp,
+                        lineHeight = 23.sp,
                         color = NeoColors.TextPrimary,
                         fontFamily = LocalNeoStyle.current.fontFamily
                     )
                 }
 
-                // Streaming cursor
                 if (message.isStreaming && settings.geminiStyleStreaming) {
                     Box(
                         modifier = Modifier
-                            .padding(top = 2.dp)
-                            .size(width = 8.dp, height = 16.dp)
-                            .background(NeoColors.BorderDark.copy(alpha = cursorAlpha))
+                            .padding(top = 4.dp)
+                            .size(10.dp)
+                            .clip(CircleShape)
+                            .background(NeoColors.GeminiBlue.copy(alpha = cursorAlpha))
                     )
                 }
             }
         }
 
-        // Subtle Brutalist bottom divider
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp)
-                .height(1.5.dp)
-                .background(NeoColors.BorderDark.copy(alpha = 0.15f))
+        if (settings.aiFullWidthNoBubble) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 2.dp)
+            ) {
+                bodyContent()
+            }
+        } else {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                shape = RoundedCornerShape(18.dp),
+                color = NeoColors.SurfaceContainerLow,
+                border = BorderStroke(1.dp, NeoColors.Hairline)
+            ) {
+                Box(modifier = Modifier.padding(14.dp)) {
+                    bodyContent()
+                }
+            }
+        }
+
+        HorizontalDivider(
+            modifier = Modifier.padding(top = 12.dp),
+            thickness = 1.dp,
+            color = NeoColors.Hairline.copy(alpha = 0.6f)
         )
     }
 }
