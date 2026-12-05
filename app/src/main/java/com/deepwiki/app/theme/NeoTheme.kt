@@ -70,6 +70,8 @@ object MotionTokens {
 
 /** Backwards-compatible token names; all are interruptible springs. */
 object ExpressiveMotion {
+    @Composable fun <T> spatialSpring(): FiniteAnimationSpec<T> = MotionTokens.spatialSpring()
+    @Composable fun <T> effectsSpring(): FiniteAnimationSpec<T> = MotionTokens.effectsSpring()
     @Composable fun <T> fastSpatial(): FiniteAnimationSpec<T> = MotionTokens.fastSpatial()
     @Composable fun <T> defaultSpatial(): FiniteAnimationSpec<T> = MotionTokens.spatialSpring()
     @Composable fun <T> fastEffects(): FiniteAnimationSpec<T> = MotionTokens.effectsSpring()

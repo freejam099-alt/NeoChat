@@ -482,6 +482,7 @@ fun formatLatexToReadable(raw: String): String {
 /**
  * Parses bold **text**, italic *text*, inline code `code`, and inline LaTeX $math$
  */
+@Composable
 fun parseInlineMarkdown(text: String, enableLatex: Boolean = true): AnnotatedString {
     return buildAnnotatedString {
         var idx = 0
