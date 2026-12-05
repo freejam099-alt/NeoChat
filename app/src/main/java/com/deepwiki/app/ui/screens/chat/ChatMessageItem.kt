@@ -1,5 +1,7 @@
 package com.deepwiki.app.ui.screens.chat
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -32,10 +34,10 @@ import com.deepwiki.app.model.AppSettings
 import com.deepwiki.app.model.ChatMessage
 import com.deepwiki.app.model.MessageRole
 import com.deepwiki.app.theme.LocalNeoStyle
-import com.deepwiki.app.theme.NeoColors
 import com.deepwiki.app.ui.components.MarkdownLatexRenderer
 import com.deepwiki.app.ui.components.ThinkingCoTView
 import com.deepwiki.app.ui.components.ToolCallView
+import com.deepwiki.app.theme.neuralBrush
 
 @Composable
 fun ChatMessageItem(
@@ -84,13 +86,13 @@ fun UserBubbleItem(
         if (useBubble) {
             Surface(
                 shape = shape,
-                color = NeoColors.GeminiBlueSoft
+                color = MaterialTheme.colorScheme.secondaryContainer
             ) {
                 Text(
                     text = message.content,
-                    fontSize = 15.sp,
-                    lineHeight = 22.sp,
-                    color = NeoColors.TextPrimary,
+                    fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                    lineHeight = MaterialTheme.typography.bodyMedium.lineHeight,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontFamily = LocalNeoStyle.current.fontFamily,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                 )
@@ -98,10 +100,10 @@ fun UserBubbleItem(
         } else {
             Text(
                 text = message.content,
-                fontSize = 15.sp,
-                lineHeight = 22.sp,
+                fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                lineHeight = MaterialTheme.typography.bodyMedium.lineHeight,
                 fontWeight = FontWeight.Medium,
-                color = NeoColors.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontFamily = LocalNeoStyle.current.fontFamily
             )
         }
@@ -172,14 +174,14 @@ fun AiDocumentItem(
                                 scaleX = sparkleScale
                                 scaleY = sparkleScale
                             }
-                            .border(1.5.dp, NeoColors.neuralBrush(), CircleShape)
+                            .border(1.5.dp, neuralBrush(), CircleShape)
                     )
                 }
                 Box(
                     modifier = Modifier
                         .size(26.dp)
                         .clip(CircleShape)
-                        .background(NeoColors.SurfaceContainerLow),
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -195,9 +197,9 @@ fun AiDocumentItem(
 
             Text(
                 text = "DeepWiki",
-                fontSize = 14.sp,
+                fontSize = MaterialTheme.typography.bodyMedium.fontSize,
                 fontWeight = FontWeight.SemiBold,
-                color = NeoColors.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontFamily = LocalNeoStyle.current.fontFamily
             )
 
@@ -205,7 +207,7 @@ fun AiDocumentItem(
 
             Surface(
                 shape = CircleShape,
-                color = NeoColors.SurfaceContainer
+                color = MaterialTheme.colorScheme.surfaceContainer
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -214,15 +216,15 @@ fun AiDocumentItem(
                     Icon(
                         painter = painterResource(id = message.provider.getIconRes()),
                         contentDescription = message.provider.displayName,
-                        tint = message.provider.getAccentColor(),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(12.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = message.provider.displayName,
-                        fontSize = 11.sp,
+                        fontSize = MaterialTheme.typography.labelSmall.fontSize,
                         fontWeight = FontWeight.Medium,
-                        color = NeoColors.TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -257,9 +259,9 @@ fun AiDocumentItem(
                 } else {
                     Text(
                         text = message.content,
-                        fontSize = 15.sp,
-                        lineHeight = 23.sp,
-                        color = NeoColors.TextPrimary,
+                        fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                        lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontFamily = LocalNeoStyle.current.fontFamily
                     )
                 }
@@ -270,7 +272,7 @@ fun AiDocumentItem(
                             .padding(top = 4.dp)
                             .size(10.dp)
                             .clip(CircleShape)
-                            .background(NeoColors.GeminiBlue.copy(alpha = cursorAlpha))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = cursorAlpha))
                     )
                 }
             }
@@ -290,8 +292,8 @@ fun AiDocumentItem(
                     .fillMaxWidth()
                     .padding(vertical = 4.dp),
                 shape = RoundedCornerShape(18.dp),
-                color = NeoColors.SurfaceContainerLow,
-                border = BorderStroke(1.dp, NeoColors.Hairline)
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Box(modifier = Modifier.padding(14.dp)) {
                     bodyContent()
@@ -302,7 +304,7 @@ fun AiDocumentItem(
         HorizontalDivider(
             modifier = Modifier.padding(top = 12.dp),
             thickness = 1.dp,
-            color = NeoColors.Hairline.copy(alpha = 0.6f)
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
         )
     }
 }

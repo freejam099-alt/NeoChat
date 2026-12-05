@@ -60,7 +60,6 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
 
     private var activeStreamJob: Job? = null
-    private val welcomeMessageId = "welcome-message-static"
 
     init {
         val savedSettings = loadSettings()
@@ -73,7 +72,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
         _uiState.update {
             it.copy(
-                messages = listOf(createWelcomeMessage(savedSettings.activeProvider)),
+                messages = emptyList(),
                 settings = savedSettings,
                 activeProvider = savedSettings.activeProvider,
                 webSearchActive = savedSettings.webSearchEnabled,
@@ -81,25 +80,6 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
     }
-
-    private fun createWelcomeMessage(provider: AiProvider): ChatMessage = ChatMessage(
-        id = welcomeMessageId,
-        role = MessageRole.ASSISTANT,
-        provider = provider,
-        content = """
-# Halo, ada yang bisa saya bantu?
-Selamat datang di **DeepWiki** — asisten AI dengan antarmuka **Neural Expressive Gemini**, animasi fisika *spring*, **10 AI Provider**, **Custom OpenAI SDK**, **MCP Custom**, dan **Autonomous Tools**.
-
-### Siap Digunakan:
-1. **6 AI Tools & MCP Custom**: `web_search`, `memory_tools`, `mcp_check`, `mcp_list`, `mcp_use`, dan `mcp_tools_use`.
-2. **Thinking Effort**: Atur kedalaman penalaran AI (`OFF`, `LOW`, `MED`, `HIGH`) langsung dari kapsul input di bawah.
-3. **Custom OpenAI SDK**: Atur endpoint OpenAI-compatible apa pun di menu Setelan.
-4. **Matematika & Kode**: Mendukung notasi matematika seperti ${'$'}E = mc^2${'$'} dan blok persamaan:
-${'$'}${'$'}\oint_{\partial \Omega} \mathbf{E} \cdot d\mathbf{l} = -\frac{\partial}{\partial t}\iint_{\Omega} \mathbf{B} \cdot d\mathbf{S}${'$'}${'$'}
-        """.trimIndent(),
-        thinkingContent = "[INIT] DeepWiki Neural Expressive Engine siap. Menunggu instruksi Anda...",
-        isThinkingCollapsed = false
-    )
 
     private fun loadSettings(): AppSettings {
         val raw = prefs.getString(KEY_SETTINGS, null) ?: return AppSettings()
@@ -155,7 +135,7 @@ ${'$'}${'$'}\oint_{\partial \Omega} \mathbf{E} \cdot d\mathbf{l} = -\frac{\parti
         val provider = _uiState.value.activeProvider
         _uiState.update {
             it.copy(
-                messages = listOf(createWelcomeMessage(provider)),
+                messages = emptyList(),
                 isStreaming = false
             )
         }
@@ -364,7 +344,7 @@ ${'$'}${'$'}\oint_{\partial \Omega} \mathbf{E} \cdot d\mathbf{l} = -\frac{\parti
 
                 val conversationHistory = _uiState.value.messages
                     .dropLast(1)
-                    .filter { it.id != welcomeMessageId && it.content.isNotBlank() }
+                    .filter { it.content.isNotBlank() }
                     .toMutableList()
 
                 val isSimulatedMode = apiKey.isBlank() && provider.requiresApiKey && !isCustomEndpoint

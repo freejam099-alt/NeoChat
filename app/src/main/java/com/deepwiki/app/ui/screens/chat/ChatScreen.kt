@@ -1,56 +1,66 @@
 package com.deepwiki.app.ui.screens.chat
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateDpAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.deepwiki.app.R
-import com.deepwiki.app.model.AiProvider
 import com.deepwiki.app.model.ThinkingEffort
 import com.deepwiki.app.theme.ExpressiveMotion
-import com.deepwiki.app.theme.NeoColors
-import com.deepwiki.app.ui.components.NeoTabBar
+import com.deepwiki.app.ui.components.EmptyChatState
 import com.deepwiki.app.viewmodel.ChatUiState
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ChatScreen(
     uiState: ChatUiState,
-    onSelectProvider: (AiProvider) -> Unit,
     onSendMessage: (String) -> Unit,
     onInputChanged: (String) -> Unit,
     onStopStreaming: () -> Unit,
     onToggleWebSearch: () -> Unit,
     onThinkingEffortChanged: (ThinkingEffort) -> Unit,
-    onFetchModels: (AiProvider) -> Unit,
     onClearHistory: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -59,174 +69,85 @@ fun ChatScreen(
     val haptic = LocalHapticFeedback.current
     val isImeVisible = WindowInsets.ime.getBottom(density) > 0
     var showClearDialog by remember { mutableStateOf(false) }
+    val bottomClearance by animateDpAsState(
+        targetValue = if (isImeVisible) 8.dp else 82.dp,
+        animationSpec = ExpressiveMotion.defaultSpatial(),
+        label = "chatInputClearance"
+    )
 
-    LaunchedEffect(uiState.messages.size, uiState.messages.lastOrNull()?.content?.length, isImeVisible) {
+    LaunchedEffect(uiState.messages.size, uiState.messages.lastOrNull()?.content?.length) {
         if (uiState.messages.isNotEmpty()) {
-            try {
-                listState.animateScrollToItem((uiState.messages.size - 1).coerceAtLeast(0))
-            } catch (_: Exception) {
-            }
+            listState.animateScrollToItem(uiState.messages.lastIndex)
         }
     }
-
-    val providerCfg = uiState.settings.providerConfigs[uiState.activeProvider.id]
-    val activeModel = providerCfg?.selectedModel
-        ?.ifBlank { uiState.activeProvider.defaultModel }
-        ?: uiState.activeProvider.defaultModel
-    val isCustomSdk = providerCfg?.isCustomEndpoint == true
-
-    val bottomClearance by animateDpAsState(
-        targetValue = if (isImeVisible) 6.dp else 74.dp,
-        animationSpec = ExpressiveMotion.defaultSpatial(),
-        label = "inputBottomClearance"
-    )
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(NeoColors.Background)
+            .padding(horizontal = 16.dp)
     ) {
-        // TOP FLOATING PILL 1: AI Provider Selector
-        NeoTabBar(
-            selectedProvider = uiState.activeProvider,
-            onProviderSelected = onSelectProvider
-        )
-
-        // TOP FLOATING PILL 2: Active Model + Fetch + Clear History Pill
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                .height(52.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Model & Fetch Floating Pill
-            Surface(
-                modifier = Modifier.weight(1f),
-                shape = CircleShape,
-                color = NeoColors.Surface,
-                shadowElevation = 3.dp,
-                border = BorderStroke(1.dp, NeoColors.Hairline)
+            Text(
+                text = stringResource(R.string.conversation_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            AnimatedVisibility(
+                visible = uiState.messages.isNotEmpty(),
+                enter = fadeIn(animationSpec = ExpressiveMotion.fastEffects())
+                    + slideInVertically(animationSpec = ExpressiveMotion.defaultSpatial())
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 12.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f).padding(end = 8.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_deepwiki_logo),
-                            contentDescription = null,
-                            tint = Color.Unspecified,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = if (isCustomSdk) "SDK · $activeModel" else activeModel,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            fontFamily = FontFamily.Monospace,
-                            color = NeoColors.TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-
-                    Surface(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .clickable(enabled = !uiState.isFetchingModels) {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onFetchModels(uiState.activeProvider)
-                            },
-                        shape = CircleShape,
-                        color = NeoColors.GeminiBlueSoft
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_model_fetch),
-                                contentDescription = "Fetch Model",
-                                tint = NeoColors.GeminiBlueDark,
-                                modifier = Modifier.size(12.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = if (uiState.isFetchingModels) "Memuat..." else "Fetch",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = NeoColors.GeminiBlueDark
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Clear History Floating Pill
-            Surface(
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .clickable {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                IconButton(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         showClearDialog = true
                     },
-                shape = CircleShape,
-                color = NeoColors.Surface,
-                shadowElevation = 3.dp,
-                border = BorderStroke(1.dp, NeoColors.Hairline)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
-                        painter = painterResource(id = R.drawable.ic_gemini_delete),
-                        contentDescription = "Hapus Riwayat",
-                        tint = NeoColors.TextSecondary,
-                        modifier = Modifier.size(15.dp)
+                        imageVector = Icons.Rounded.DeleteOutline,
+                        contentDescription = stringResource(R.string.delete_conversation),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "Hapus",
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = NeoColors.TextSecondary
+                }
+            }
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+
+        if (uiState.messages.isEmpty()) {
+            EmptyChatState(
+                onPromptSelected = onSendMessage,
+                modifier = Modifier.weight(1f)
+            )
+        } else {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentPadding = PaddingValues(top = 8.dp, bottom = 12.dp)
+            ) {
+                items(uiState.messages, key = { it.id }) { message ->
+                    ChatMessageItem(
+                        message = message,
+                        settings = uiState.settings,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animateItem(
+                                fadeInSpec = ExpressiveMotion.fastEffects(),
+                                placementSpec = ExpressiveMotion.defaultSpatial()
+                            )
                     )
                 }
             }
         }
 
-        // Chat Messages List
-        LazyColumn(
-            state = listState,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            contentPadding = PaddingValues(top = 6.dp, bottom = 10.dp)
-        ) {
-            items(
-                items = uiState.messages,
-                key = { it.id }
-            ) { message ->
-                ChatMessageItem(
-                    message = message,
-                    settings = uiState.settings,
-                    modifier = Modifier.animateItem(
-                        fadeInSpec = ExpressiveMotion.fastEffects(),
-                        placementSpec = ExpressiveMotion.defaultSpatial()
-                    )
-                )
-            }
-        }
-
-        // Input Bar rising with keyboard (IME)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -251,41 +172,21 @@ fun ChatScreen(
     if (showClearDialog) {
         AlertDialog(
             onDismissRequest = { showClearDialog = false },
-            title = {
-                Text(
-                    text = "Hapus Riwayat Chat?",
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
-                    color = NeoColors.TextPrimary
-                )
-            },
-            text = {
-                Text(
-                    text = "Seluruh percakapan pada sesi ini akan dibersihkan dan kembali ke awal.",
-                    fontSize = 14.sp,
-                    color = NeoColors.TextSecondary
-                )
-            },
+            title = { Text(stringResource(R.string.chat_clear_title)) },
+            text = { Text(stringResource(R.string.chat_clear_message)) },
             confirmButton = {
-                Button(
+                TextButton(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onClearHistory()
                         showClearDialog = false
-                    },
-                    shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(containerColor = NeoColors.CoralText)
-                ) {
-                    Text("Hapus", color = Color.White, fontWeight = FontWeight.SemiBold)
-                }
+                    }
+                ) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { showClearDialog = false }) {
-                    Text("Batal", color = NeoColors.TextSecondary)
-                }
+                TextButton(onClick = { showClearDialog = false }) { Text(stringResource(R.string.cancel)) }
             },
-            shape = RoundedCornerShape(24.dp),
-            containerColor = NeoColors.Surface
+            shape = MaterialTheme.shapes.extraLarge
         )
     }
 }

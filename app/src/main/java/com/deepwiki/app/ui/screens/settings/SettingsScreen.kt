@@ -1,9 +1,12 @@
 package com.deepwiki.app.ui.screens.settings
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -23,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -35,7 +39,6 @@ import com.deepwiki.app.model.ThinkingEffort
 import com.deepwiki.app.theme.CustomFontOption
 import com.deepwiki.app.theme.LocalNeoStyle
 import com.deepwiki.app.theme.ExpressiveMotion
-import com.deepwiki.app.theme.NeoColors
 
 @Composable
 fun SettingsScreen(
@@ -52,7 +55,7 @@ fun SettingsScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(NeoColors.Background)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(top = 16.dp, bottom = 104.dp)
@@ -63,13 +66,13 @@ fun SettingsScreen(
                     modifier = Modifier
                         .size(36.dp)
                         .clip(CircleShape)
-                        .background(NeoColors.GeminiBlueSoft),
+                        .background(MaterialTheme.colorScheme.secondaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_gemini_nav_settings),
                         contentDescription = null,
-                        tint = NeoColors.GeminiBlueDark,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -77,15 +80,15 @@ fun SettingsScreen(
                 Column {
                     Text(
                         text = "Setelan",
-                        fontSize = 20.sp,
+                        fontSize = MaterialTheme.typography.titleLarge.fontSize,
                         fontWeight = FontWeight.SemiBold,
-                        color = NeoColors.TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontFamily = LocalNeoStyle.current.fontFamily
                     )
                     Text(
                         text = "Konfigurasi AI, Custom OpenAI SDK, MCP, dan tampilan",
-                        fontSize = 12.5.sp,
-                        color = NeoColors.TextSecondary
+                        fontSize = MaterialTheme.typography.bodySmall.fontSize,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -112,16 +115,16 @@ fun SettingsScreen(
                             Text(
                                 text = "Thinking Effort",
                                 fontWeight = FontWeight.Medium,
-                                fontSize = 14.sp,
-                                color = NeoColors.TextPrimary
+                                fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         Text(
                             text = settings.thinkingEffort.label,
                             fontWeight = FontWeight.SemiBold,
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 12.sp,
-                            color = NeoColors.GeminiBlueDark
+                            fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     }
 
@@ -134,7 +137,7 @@ fun SettingsScreen(
                         ThinkingEffort.values().forEach { effort ->
                             val isSelected = settings.thinkingEffort == effort
                             val bg by animateColorAsState(
-                                targetValue = if (isSelected) NeoColors.GeminiBlueContainer else NeoColors.Surface,
+                                targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                                 animationSpec = ExpressiveMotion.fastEffects(),
                                 label = "settingsEffortBg"
                             )
@@ -150,7 +153,7 @@ fun SettingsScreen(
                                 color = bg,
                                 border = BorderStroke(
                                     1.dp,
-                                    if (isSelected) NeoColors.GeminiBlue.copy(alpha = 0.4f) else NeoColors.Hairline
+                                    if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f) else MaterialTheme.colorScheme.outlineVariant
                                 )
                             ) {
                                 Box(
@@ -159,10 +162,10 @@ fun SettingsScreen(
                                 ) {
                                     Text(
                                         text = effort.label,
-                                        fontSize = 11.5.sp,
+                                        fontSize = MaterialTheme.typography.labelSmall.fontSize,
                                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                                         fontFamily = FontFamily.Monospace,
-                                        color = if (isSelected) Color(0xFF041E49) else NeoColors.TextPrimary
+                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                             }
@@ -245,19 +248,19 @@ fun SettingsScreen(
                         Text(
                             text = "Hapus Riwayat Percakapan",
                             fontWeight = FontWeight.Medium,
-                            fontSize = 14.sp,
-                            color = NeoColors.CoralText
+                            fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                            color = MaterialTheme.colorScheme.onErrorContainer
                         )
                         Text(
                             text = "Bersihkan seluruh pesan chat di sesi ini",
-                            fontSize = 12.sp,
-                            color = NeoColors.TextSecondary
+                            fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Icon(
                         painter = painterResource(id = R.drawable.ic_gemini_delete),
                         contentDescription = "Hapus Riwayat",
-                        tint = NeoColors.CoralText,
+                        tint = MaterialTheme.colorScheme.onErrorContainer,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -290,8 +293,8 @@ fun SettingsScreen(
                     Text(
                         text = "Tipografi",
                         fontWeight = FontWeight.Medium,
-                        fontSize = 14.sp,
-                        color = NeoColors.TextPrimary
+                        fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(
@@ -301,7 +304,7 @@ fun SettingsScreen(
                         CustomFontOption.values().forEach { font ->
                             val isSelected = settings.customFont == font
                             val bg by animateColorAsState(
-                                targetValue = if (isSelected) NeoColors.GeminiBlueContainer else NeoColors.Surface,
+                                targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                                 animationSpec = ExpressiveMotion.fastEffects(),
                                 label = "fontBg"
                             )
@@ -314,7 +317,7 @@ fun SettingsScreen(
                                 color = bg,
                                 border = BorderStroke(
                                     1.dp,
-                                    if (isSelected) NeoColors.GeminiBlue.copy(alpha = 0.4f) else NeoColors.Hairline
+                                    if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f) else MaterialTheme.colorScheme.outlineVariant
                                 )
                             ) {
                                 Box(
@@ -323,10 +326,10 @@ fun SettingsScreen(
                                 ) {
                                     Text(
                                         text = font.displayName.substringBefore(" "),
-                                        fontSize = 11.5.sp,
+                                        fontSize = MaterialTheme.typography.labelSmall.fontSize,
                                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                         fontFamily = font.fontFamily,
-                                        color = if (isSelected) Color(0xFF041E49) else NeoColors.TextPrimary
+                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                             }
@@ -358,13 +361,13 @@ fun SettingsScreen(
                                 modifier = Modifier
                                     .size(34.dp)
                                     .clip(CircleShape)
-                                    .background(NeoColors.Surface),
+                                    .background(MaterialTheme.colorScheme.surface),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     painter = painterResource(id = provider.getIconRes()),
                                     contentDescription = null,
-                                    tint = provider.getAccentColor(),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
@@ -374,20 +377,20 @@ fun SettingsScreen(
                                     Text(
                                         text = provider.displayName,
                                         fontWeight = FontWeight.Medium,
-                                        fontSize = 14.sp,
-                                        color = NeoColors.TextPrimary
+                                        fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     if (isCustom) {
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Surface(
                                             shape = CircleShape,
-                                            color = NeoColors.GeminiBlueSoft
+                                            color = MaterialTheme.colorScheme.secondaryContainer
                                         ) {
                                             Text(
                                                 text = "Custom SDK",
-                                                fontSize = 9.5.sp,
+                                                fontSize = MaterialTheme.typography.labelSmall.fontSize,
                                                 fontWeight = FontWeight.SemiBold,
-                                                color = NeoColors.GeminiBlueDark,
+                                                color = MaterialTheme.colorScheme.onSecondaryContainer,
                                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                             )
                                         }
@@ -395,9 +398,9 @@ fun SettingsScreen(
                                 }
                                 Text(
                                     text = currentModel,
-                                    fontSize = 11.5.sp,
+                                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
                                     fontFamily = FontFamily.Monospace,
-                                    color = NeoColors.TextSecondary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -405,7 +408,7 @@ fun SettingsScreen(
                         Icon(
                             imageVector = Icons.Rounded.ChevronRight,
                             contentDescription = null,
-                            tint = NeoColors.TextSecondary,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -454,15 +457,15 @@ fun SettingsScreen(
                 Text(
                     text = "Hapus Riwayat Chat?",
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
-                    color = NeoColors.TextPrimary
+                    fontSize = MaterialTheme.typography.titleMedium.fontSize,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             },
             text = {
                 Text(
                     text = "Seluruh percakapan pada sesi ini akan dibersihkan.",
-                    fontSize = 14.sp,
-                    color = NeoColors.TextSecondary
+                    fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             },
             confirmButton = {
@@ -473,18 +476,18 @@ fun SettingsScreen(
                         showClearDialog = false
                     },
                     shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(containerColor = NeoColors.CoralText)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onErrorContainer)
                 ) {
-                    Text("Hapus", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text("Hapus", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showClearDialog = false }) {
-                    Text("Batal", color = NeoColors.TextSecondary)
+                    Text("Batal", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
             shape = RoundedCornerShape(24.dp),
-            containerColor = NeoColors.Surface
+            containerColor = MaterialTheme.colorScheme.surface
         )
     }
 }
@@ -494,8 +497,8 @@ fun SettingsCategoryHeader(title: String) {
     Text(
         text = title,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 13.sp,
-        color = NeoColors.GeminiBlueDark,
+        fontSize = MaterialTheme.typography.bodySmall.fontSize,
+        color = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
     )
 }
@@ -505,8 +508,8 @@ fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        color = NeoColors.SurfaceContainerLow,
-        border = BorderStroke(1.dp, NeoColors.Hairline)
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.fillMaxWidth(), content = content)
     }
@@ -522,7 +525,7 @@ fun SettingsSwitchRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -531,25 +534,25 @@ fun SettingsSwitchRow(
             Text(
                 text = title,
                 fontWeight = FontWeight.Medium,
-                fontSize = 14.sp,
-                color = NeoColors.TextPrimary
+                fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = subtitle,
-                fontSize = 12.sp,
-                color = NeoColors.TextSecondary,
-                lineHeight = 17.sp
+                fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                lineHeight = MaterialTheme.typography.bodySmall.lineHeight
             )
         }
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = null,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = NeoColors.GeminiBlue,
-                uncheckedThumbColor = NeoColors.TextSecondary,
-                uncheckedTrackColor = NeoColors.SurfaceContainerHigh,
-                uncheckedBorderColor = NeoColors.Hairline
+                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                uncheckedBorderColor = MaterialTheme.colorScheme.outlineVariant
             )
         )
     }
@@ -559,7 +562,7 @@ fun SettingsSwitchRow(
 fun SettingsDivider() {
     HorizontalDivider(
         thickness = 1.dp,
-        color = NeoColors.Hairline
+        color = MaterialTheme.colorScheme.outlineVariant
     )
 }
 
@@ -589,15 +592,15 @@ fun ProviderConfigDialog(
                 Icon(
                     painter = painterResource(id = provider.getIconRes()),
                     contentDescription = null,
-                    tint = provider.getAccentColor(),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(22.dp)
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = provider.displayName,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
-                    color = NeoColors.TextPrimary
+                    fontSize = MaterialTheme.typography.titleMedium.fontSize,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         },
@@ -609,8 +612,8 @@ fun ProviderConfigDialog(
                 // Custom OpenAI SDK Endpoint Toggle
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = NeoColors.SurfaceContainerLow,
-                    border = BorderStroke(1.dp, NeoColors.Hairline)
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Row(
                         modifier = Modifier
@@ -623,23 +626,23 @@ fun ProviderConfigDialog(
                         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                             Text(
                                 text = "Custom OpenAI SDK",
-                                fontSize = 13.sp,
+                                fontSize = MaterialTheme.typography.bodySmall.fontSize,
                                 fontWeight = FontWeight.SemiBold,
-                                color = NeoColors.TextPrimary
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = "Gunakan endpoint /v1/chat/completions kustom (LM Studio, vLLM, LiteLLM)",
-                                fontSize = 11.sp,
-                                color = NeoColors.TextSecondary,
-                                lineHeight = 15.sp
+                                fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                lineHeight = MaterialTheme.typography.labelSmall.lineHeight
                             )
                         }
                         Switch(
                             checked = isCustomEndpoint,
                             onCheckedChange = { isCustomEndpoint = it },
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = NeoColors.GeminiBlue
+                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary
                             )
                         )
                     }
@@ -672,13 +675,14 @@ fun ProviderConfigDialog(
                 ) {
                     Text(
                         text = "Model ID",
-                        fontSize = 12.5.sp,
+                        fontSize = MaterialTheme.typography.bodySmall.fontSize,
                         fontWeight = FontWeight.Medium,
-                        color = NeoColors.TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     Surface(
                         modifier = Modifier
+                            .heightIn(min = 48.dp)
                             .clip(CircleShape)
                             .clickable(enabled = !isFetching) {
                                 isFetching = true
@@ -691,7 +695,7 @@ fun ProviderConfigDialog(
                                 }
                             },
                         shape = CircleShape,
-                        color = NeoColors.GeminiBlueSoft
+                        color = MaterialTheme.colorScheme.secondaryContainer
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -700,15 +704,15 @@ fun ProviderConfigDialog(
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_model_fetch),
                                 contentDescription = "Fetch Model",
-                                tint = NeoColors.GeminiBlueDark,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(13.dp)
                             )
                             Spacer(modifier = Modifier.width(5.dp))
                             Text(
                                 text = if (isFetching) "Memuat..." else "Fetch Model",
-                                fontSize = 11.sp,
+                                fontSize = MaterialTheme.typography.labelSmall.fontSize,
                                 fontWeight = FontWeight.SemiBold,
-                                color = NeoColors.GeminiBlueDark
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
                         }
                     }
@@ -720,15 +724,15 @@ fun ProviderConfigDialog(
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth(),
-                    textStyle = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.5.sp)
+                    textStyle = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace, fontSize = MaterialTheme.typography.bodySmall.fontSize)
                 )
 
                 if (availableModels.isNotEmpty()) {
                     Text(
                         text = "Model Tersedia (${availableModels.size})",
-                        fontSize = 11.sp,
+                        fontSize = MaterialTheme.typography.labelSmall.fontSize,
                         fontWeight = FontWeight.Medium,
-                        color = NeoColors.TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     LazyRow(
                         modifier = Modifier.fillMaxWidth(),
@@ -741,18 +745,18 @@ fun ProviderConfigDialog(
                                     .clip(CircleShape)
                                     .clickable { model = m },
                                 shape = CircleShape,
-                                color = if (isSelected) NeoColors.GeminiBlueContainer else NeoColors.SurfaceContainer,
+                                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
                                 border = BorderStroke(
                                     1.dp,
-                                    if (isSelected) NeoColors.GeminiBlue.copy(alpha = 0.4f) else NeoColors.Hairline
+                                    if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f) else MaterialTheme.colorScheme.outlineVariant
                                 )
                             ) {
                                 Text(
                                     text = m,
-                                    fontSize = 11.sp,
+                                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
                                     fontFamily = FontFamily.Monospace,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                                    color = if (isSelected) Color(0xFF041E49) else NeoColors.TextPrimary,
+                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                 )
                             }
@@ -765,17 +769,17 @@ fun ProviderConfigDialog(
             Button(
                 onClick = { onSave(apiKey, baseUrl, model, isCustomEndpoint, availableModels) },
                 shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(containerColor = NeoColors.GeminiBlue)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text("Simpan", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text("Simpan", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Batal", color = NeoColors.TextSecondary)
+                Text("Batal", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
         shape = RoundedCornerShape(24.dp),
-        containerColor = NeoColors.Surface
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }

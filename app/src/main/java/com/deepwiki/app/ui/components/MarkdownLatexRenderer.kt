@@ -1,5 +1,7 @@
 package com.deepwiki.app.ui.components
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -29,7 +31,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deepwiki.app.theme.LocalNeoStyle
-import com.deepwiki.app.theme.NeoColors
 import kotlinx.coroutines.delay
 
 private val NUMBERED_LIST_REGEX = Regex("""^(\d+)\.\s+(.*)$""")
@@ -127,7 +128,7 @@ fun MarkdownLatexRenderer(
                 HorizontalDivider(
                     modifier = Modifier.padding(vertical = 10.dp),
                     thickness = 1.dp,
-                    color = NeoColors.Hairline
+                    color = MaterialTheme.colorScheme.outlineVariant
                 )
                 i++
                 continue
@@ -139,10 +140,10 @@ fun MarkdownLatexRenderer(
                 line.startsWith("# ") -> {
                     Text(
                         text = parseInlineMarkdown(line.removePrefix("# "), enableLatex),
-                        fontSize = 20.sp,
+                        fontSize = MaterialTheme.typography.titleLarge.fontSize,
                         fontWeight = FontWeight.Bold,
-                        lineHeight = 28.sp,
-                        color = NeoColors.TextPrimary,
+                        lineHeight = MaterialTheme.typography.titleLarge.lineHeight,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
                         fontFamily = LocalNeoStyle.current.fontFamily
                     )
@@ -150,10 +151,10 @@ fun MarkdownLatexRenderer(
                 line.startsWith("## ") -> {
                     Text(
                         text = parseInlineMarkdown(line.removePrefix("## "), enableLatex),
-                        fontSize = 17.5.sp,
+                        fontSize = MaterialTheme.typography.titleSmall.fontSize,
                         fontWeight = FontWeight.SemiBold,
-                        lineHeight = 25.sp,
-                        color = NeoColors.TextPrimary,
+                        lineHeight = MaterialTheme.typography.titleSmall.lineHeight,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(top = 10.dp, bottom = 4.dp),
                         fontFamily = LocalNeoStyle.current.fontFamily
                     )
@@ -161,10 +162,10 @@ fun MarkdownLatexRenderer(
                 line.startsWith("### ") -> {
                     Text(
                         text = parseInlineMarkdown(line.removePrefix("### "), enableLatex),
-                        fontSize = 15.5.sp,
+                        fontSize = MaterialTheme.typography.bodyMedium.fontSize,
                         fontWeight = FontWeight.SemiBold,
-                        lineHeight = 22.sp,
-                        color = NeoColors.TextPrimary,
+                        lineHeight = MaterialTheme.typography.bodyMedium.lineHeight,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
                         fontFamily = LocalNeoStyle.current.fontFamily
                     )
@@ -172,9 +173,9 @@ fun MarkdownLatexRenderer(
                 line.startsWith("#### ") -> {
                     Text(
                         text = parseInlineMarkdown(line.removePrefix("#### "), enableLatex),
-                        fontSize = 14.5.sp,
+                        fontSize = MaterialTheme.typography.bodyMedium.fontSize,
                         fontWeight = FontWeight.SemiBold,
-                        color = NeoColors.TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
                         fontFamily = LocalNeoStyle.current.fontFamily
                     )
@@ -185,21 +186,21 @@ fun MarkdownLatexRenderer(
                             .fillMaxWidth()
                             .padding(vertical = 6.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(NeoColors.SurfaceContainerLow)
+                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
                             .padding(12.dp)
                     ) {
                         Box(
                             modifier = Modifier
                                 .width(3.dp)
                                 .height(20.dp)
-                                .background(NeoColors.GeminiBlue, RoundedCornerShape(2.dp))
+                                .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(2.dp))
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = parseInlineMarkdown(line.removePrefix("> "), enableLatex),
-                            fontSize = 14.sp,
-                            lineHeight = 21.sp,
-                            color = NeoColors.TextSecondary,
+                            fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                            lineHeight = MaterialTheme.typography.bodyMedium.lineHeight,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontFamily = LocalNeoStyle.current.fontFamily
                         )
                     }
@@ -209,14 +210,14 @@ fun MarkdownLatexRenderer(
                         Text(
                             text = "•  ",
                             fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
-                            color = NeoColors.GeminiBlue
+                            fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                            color = MaterialTheme.colorScheme.primary
                         )
                         Text(
                             text = parseInlineMarkdown(trimmed.substring(2), enableLatex),
-                            fontSize = 15.sp,
-                            lineHeight = 23.sp,
-                            color = NeoColors.TextPrimary,
+                            fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                            lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontFamily = LocalNeoStyle.current.fontFamily
                         )
                     }
@@ -228,16 +229,16 @@ fun MarkdownLatexRenderer(
                         Text(
                             text = "$number. ",
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 15.sp,
-                            lineHeight = 23.sp,
-                            color = NeoColors.TextPrimary,
+                            fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                            lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontFamily = LocalNeoStyle.current.fontFamily
                         )
                         Text(
                             text = parseInlineMarkdown(itemText, enableLatex),
-                            fontSize = 15.sp,
-                            lineHeight = 23.sp,
-                            color = NeoColors.TextPrimary,
+                            fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                            lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontFamily = LocalNeoStyle.current.fontFamily
                         )
                     }
@@ -245,9 +246,9 @@ fun MarkdownLatexRenderer(
                 line.isNotBlank() -> {
                     Text(
                         text = parseInlineMarkdown(line, enableLatex),
-                        fontSize = 15.sp,
-                        lineHeight = 23.sp,
-                        color = NeoColors.TextPrimary,
+                        fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                        lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(vertical = 3.dp),
                         fontFamily = LocalNeoStyle.current.fontFamily
                     )
@@ -291,21 +292,21 @@ fun NeoCodeBlock(language: String, code: String) {
             .fillMaxWidth()
             .padding(vertical = 8.dp),
         shape = RoundedCornerShape(16.dp),
-        color = NeoColors.SurfaceDark
+        color = MaterialTheme.colorScheme.surfaceContainerHighest
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFF2B2C2E))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .padding(horizontal = 14.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = language.ifBlank { "code" }.lowercase(),
-                    color = Color(0xFFC4C7C5),
-                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
                     fontWeight = FontWeight.Medium,
                     fontFamily = FontFamily.Monospace
                 )
@@ -319,17 +320,17 @@ fun NeoCodeBlock(language: String, code: String) {
                     Icon(
                         imageVector = if (copied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
                         contentDescription = "Salin Kode",
-                        tint = if (copied) Color(0xFF81C995) else Color(0xFFC4C7C5),
+                        tint = if (copied) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(15.dp)
                     )
                 }
             }
             Text(
                 text = code,
-                color = Color(0xFFE3E3E3),
+                color = MaterialTheme.colorScheme.onSurface,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 13.sp,
-                lineHeight = 19.sp,
+                fontSize = MaterialTheme.typography.bodySmall.fontSize,
+                lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
                 modifier = Modifier
                     .horizontalScroll(rememberScrollState())
                     .padding(14.dp)
@@ -354,8 +355,8 @@ fun NeoTableBlock(lines: List<String>, enableLatex: Boolean = true) {
             .fillMaxWidth()
             .padding(vertical = 8.dp),
         shape = RoundedCornerShape(14.dp),
-        color = NeoColors.Surface,
-        border = BorderStroke(1.dp, NeoColors.Hairline)
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Box(modifier = Modifier.horizontalScroll(scrollState)) {
             Column {
@@ -369,15 +370,15 @@ fun NeoTableBlock(lines: List<String>, enableLatex: Boolean = true) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(if (index == 0) NeoColors.SurfaceContainer else Color.Transparent)
+                            .background(if (index == 0) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent)
                             .padding(horizontal = 12.dp, vertical = 10.dp)
                     ) {
                         cells.forEach { cell ->
                             Text(
                                 text = parseInlineMarkdown(cell, enableLatex),
-                                fontSize = 13.sp,
+                                fontSize = MaterialTheme.typography.bodySmall.fontSize,
                                 fontWeight = if (index == 0) FontWeight.SemiBold else FontWeight.Normal,
-                                color = NeoColors.TextPrimary,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier
                                     .widthIn(min = 96.dp)
                                     .padding(end = 14.dp)
@@ -385,7 +386,7 @@ fun NeoTableBlock(lines: List<String>, enableLatex: Boolean = true) {
                         }
                     }
                     if (index < dataRows.size - 1) {
-                        HorizontalDivider(thickness = 1.dp, color = NeoColors.Hairline)
+                        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
             }
@@ -405,8 +406,8 @@ fun LatexDisplayBlock(formula: String) {
             .fillMaxWidth()
             .padding(vertical = 8.dp),
         shape = RoundedCornerShape(14.dp),
-        color = NeoColors.SurfaceContainerLow,
-        border = BorderStroke(1.dp, NeoColors.Hairline)
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Box(
             modifier = Modifier
@@ -417,10 +418,10 @@ fun LatexDisplayBlock(formula: String) {
         ) {
             Text(
                 text = formatted,
-                fontSize = 16.sp,
+                fontSize = MaterialTheme.typography.bodyLarge.fontSize,
                 fontWeight = FontWeight.Medium,
                 fontFamily = FontFamily.Serif,
-                color = NeoColors.TextPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
     }
@@ -521,7 +522,7 @@ fun parseInlineMarkdown(text: String, enableLatex: Boolean = true): AnnotatedStr
                     if (end != -1) {
                         pushStyle(SpanStyle(
                             fontFamily = FontFamily.Monospace,
-                            background = NeoColors.SurfaceContainer,
+                            background = MaterialTheme.colorScheme.surfaceContainer,
                             fontWeight = FontWeight.Medium
                         ))
                         append(" ${text.substring(idx + 1, end)} ")

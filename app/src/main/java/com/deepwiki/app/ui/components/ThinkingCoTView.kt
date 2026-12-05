@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.sp
 import com.deepwiki.app.R
 import com.deepwiki.app.theme.LocalNeoStyle
 import com.deepwiki.app.theme.ExpressiveMotion
-import com.deepwiki.app.theme.NeoColors
 
 /**
  * Neural Expressive Gemini Thinking / Chain-of-Thought card with M3 Expressive MotionScheme.
@@ -69,8 +68,8 @@ fun ThinkingCoTView(
                 animationSpec = ExpressiveMotion.defaultSpatial()
             ),
         shape = RoundedCornerShape(18.dp),
-        color = NeoColors.SurfaceContainerLow,
-        border = BorderStroke(1.dp, NeoColors.Hairline)
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -91,24 +90,24 @@ fun ThinkingCoTView(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = if (isStreaming) "Sedang berpikir..." else "Tampilkan alur berpikir",
-                        fontSize = 13.sp,
+                        fontSize = MaterialTheme.typography.bodySmall.fontSize,
                         fontWeight = FontWeight.Medium,
                         fontFamily = LocalNeoStyle.current.fontFamily,
-                        color = NeoColors.TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     if (isStreaming) {
                         Spacer(modifier = Modifier.width(8.dp))
                         Box(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(NeoColors.GeminiBlueSoft)
+                                .background(MaterialTheme.colorScheme.secondaryContainer)
                                 .padding(horizontal = 8.dp, vertical = 2.dp)
                         ) {
                             Text(
                                 text = "Aktif",
-                                fontSize = 10.5.sp,
+                                fontSize = MaterialTheme.typography.labelSmall.fontSize,
                                 fontWeight = FontWeight.SemiBold,
-                                color = NeoColors.GeminiBlueDark
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
                         }
                     }
@@ -117,7 +116,7 @@ fun ThinkingCoTView(
                 Icon(
                     painter = painterResource(id = R.drawable.ic_gemini_chevron),
                     contentDescription = null,
-                    tint = NeoColors.TextSecondary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .size(18.dp)
                         .graphicsLayer { rotationZ = chevronRotation }
@@ -140,15 +139,15 @@ fun ThinkingCoTView(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(NeoColors.Surface)
+                        .background(MaterialTheme.colorScheme.surface)
                         .padding(horizontal = 14.dp, vertical = 10.dp)
                 ) {
                     Text(
                         text = thinkingText,
-                        fontSize = 12.5.sp,
-                        lineHeight = 19.sp,
+                        fontSize = MaterialTheme.typography.bodySmall.fontSize,
+                        lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
                         fontFamily = FontFamily.Monospace,
-                        color = NeoColors.TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

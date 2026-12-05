@@ -37,7 +37,6 @@ import com.deepwiki.app.model.ToolCallInfo
 import com.deepwiki.app.model.ToolStatus
 import com.deepwiki.app.theme.LocalNeoStyle
 import com.deepwiki.app.theme.ExpressiveMotion
-import com.deepwiki.app.theme.NeoColors
 
 /**
  * Neural Expressive Gemini Tool Execution Chip/Card with M3 Expressive MotionScheme.
@@ -50,9 +49,9 @@ fun ToolCallView(
     var expanded by remember { mutableStateOf(false) }
 
     val (pillBg, pillText, statusIcon, statusLabel) = when (toolCall.status) {
-        ToolStatus.RUNNING -> Quad(NeoColors.GeminiBlueSoft, NeoColors.GeminiBlueDark, Icons.Rounded.HourglassTop, "Memproses")
-        ToolStatus.COMPLETED -> Quad(NeoColors.Mint, NeoColors.MintText, Icons.Rounded.CheckCircle, "Selesai")
-        ToolStatus.ERROR -> Quad(NeoColors.Coral, NeoColors.CoralText, Icons.Rounded.Error, "Gagal")
+        ToolStatus.RUNNING -> Quad(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, Icons.Rounded.HourglassTop, "Memproses")
+        ToolStatus.COMPLETED -> Quad(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer, Icons.Rounded.CheckCircle, "Selesai")
+        ToolStatus.ERROR -> Quad(MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer, Icons.Rounded.Error, "Gagal")
     }
 
     val chevronRotation by animateFloatAsState(
@@ -69,8 +68,8 @@ fun ToolCallView(
                 animationSpec = ExpressiveMotion.defaultSpatial()
             ),
         shape = RoundedCornerShape(18.dp),
-        color = NeoColors.SurfaceContainer,
-        border = BorderStroke(1.dp, NeoColors.Hairline)
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -92,13 +91,13 @@ fun ToolCallView(
                         modifier = Modifier
                             .size(28.dp)
                             .clip(CircleShape)
-                            .background(NeoColors.Surface),
+                            .background(MaterialTheme.colorScheme.surface),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             painter = painterResource(id = toolIconRes),
                             contentDescription = "Tool",
-                            tint = if (toolCall.toolName == "web_search") Color.Unspecified else NeoColors.GeminiBlueDark,
+                            tint = if (toolCall.toolName == "web_search") Color.Unspecified else MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -106,10 +105,10 @@ fun ToolCallView(
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = toolCall.toolName,
-                        fontSize = 13.sp,
+                        fontSize = MaterialTheme.typography.bodySmall.fontSize,
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = FontFamily.Monospace,
-                        color = NeoColors.TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
@@ -130,7 +129,7 @@ fun ToolCallView(
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = "$statusLabel · ${toolCall.executionTimeMs}ms",
-                            fontSize = 10.5.sp,
+                            fontSize = MaterialTheme.typography.labelSmall.fontSize,
                             fontWeight = FontWeight.Medium,
                             color = pillText,
                             fontFamily = LocalNeoStyle.current.fontFamily
@@ -140,7 +139,7 @@ fun ToolCallView(
                     Icon(
                         painter = painterResource(id = R.drawable.ic_gemini_chevron),
                         contentDescription = null,
-                        tint = NeoColors.TextSecondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .size(18.dp)
                             .graphicsLayer { rotationZ = chevronRotation }
@@ -164,37 +163,37 @@ fun ToolCallView(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(NeoColors.Surface)
+                        .background(MaterialTheme.colorScheme.surface)
                         .padding(12.dp)
                 ) {
                     Text(
                         text = "Parameter",
-                        fontSize = 11.sp,
+                        fontSize = MaterialTheme.typography.labelSmall.fontSize,
                         fontWeight = FontWeight.SemiBold,
-                        color = NeoColors.TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = toolCall.arguments,
-                        fontSize = 11.5.sp,
+                        fontSize = MaterialTheme.typography.labelSmall.fontSize,
                         fontFamily = FontFamily.Monospace,
-                        color = NeoColors.TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     if (toolCall.result != null) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "Output",
-                            fontSize = 11.sp,
+                            fontSize = MaterialTheme.typography.labelSmall.fontSize,
                             fontWeight = FontWeight.SemiBold,
-                            color = NeoColors.TextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = toolCall.result,
-                            fontSize = 11.5.sp,
+                            fontSize = MaterialTheme.typography.labelSmall.fontSize,
                             fontFamily = FontFamily.Monospace,
-                            color = NeoColors.TextPrimary
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }

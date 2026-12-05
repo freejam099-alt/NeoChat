@@ -1,5 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DeepWiki</string>
-    <string name="app_tagline">Neural Expressive Gemini AI</string>
+    <string name="app_tagline">Asisten AI</string>
+    <string name="empty_state_greeting">Ada yang ingin kamu jelajahi?</string>
+    <string name="empty_state_subtitle">Tanyakan sesuatu atau mulai dari salah satu ide ini.</string>
+    <string name="prompt_idea_explain">Jelaskan topik yang rumit dengan sederhana</string>
+    <string name="prompt_idea_plan">Bantu susun rencana untuk ide saya</string>
+    <string name="prompt_idea_write">Bantu tulis atau rapikan sebuah teks</string>
+    <string name="chat_input_hint">Tulis pesan</string>
+    <string name="chat_input_description">Pesan untuk asisten AI</string>
+    <string name="send_message">Kirim pesan</string>
+    <string name="stop_generation">Hentikan respons</string>
+    <string name="open_tools_menu">Buka opsi pesan</string>
+    <string name="provider_picker_title">Pilih model AI</string>
+    <string name="provider_picker_description">Provider yang dipilih dipakai untuk percakapan berikutnya.</string>
+    <string name="provider_picker_selected">Terpilih</string>
+    <string name="provider_status_key_missing">API key belum diatur</string>
+    <string name="provider_status_key_ready">API key tersedia</string>
+    <string name="provider_status_no_key">Tidak memerlukan API key</string>
+    <string name="provider_description_ollama">Model yang dijalankan melalui layanan Ollama.</string>
+    <string name="provider_description_qwen">Model AI Alibaba untuk chat dan penalaran.</string>
+    <string name="provider_description_openrouter">Satu endpoint untuk beragam model AI.</string>
+    <string name="provider_description_groq">Inferensi cepat melalui layanan Groq.</string>
+    <string name="provider_description_grok">Model percakapan dari xAI.</string>
+    <string name="provider_description_nvidia">Model AI melalui layanan NVIDIA NIM.</string>
+    <string name="provider_description_gemini">Model generatif Google Gemini.</string>
+    <string name="provider_description_openai">Model percakapan dari OpenAI.</string>
+    <string name="provider_description_deepseek">Model chat dan penalaran DeepSeek.</string>
+    <string name="provider_description_anthropic">Model percakapan Claude dari Anthropic.</string>
+    <string name="menu_add_tool_context">Tambahkan konteks tool</string>
+    <string name="menu_toggle_web_search">Aktifkan atau nonaktifkan pencarian web</string>
+    <string name="close">Tutup</string>
+    <string name="thinking_options_title">Penalaran · %1$s</string>
+    <string name="chat_clear_title">Hapus percakapan?</string>
+    <string name="chat_clear_message">Pesan pada sesi ini akan dihapus. Pengaturanmu tetap tersimpan.</string>
+    <string name="cancel">Batal</string>
+    <string name="delete">Hapus</string>
+    <string name="web_search_short">Web</string>
+    <string name="conversation_title">Percakapan</string>
+    <string name="delete_conversation">Hapus percakapan</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_tools">Tools</string>
+    <string name="nav_settings">Setelan</string>
 </resources>

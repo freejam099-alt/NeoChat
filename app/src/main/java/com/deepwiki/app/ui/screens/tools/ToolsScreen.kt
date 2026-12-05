@@ -1,5 +1,7 @@
 package com.deepwiki.app.ui.screens.tools
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -38,7 +40,6 @@ import com.deepwiki.app.model.ToolDefinition
 import com.deepwiki.app.theme.LocalNeoStyle
 import com.deepwiki.app.theme.NeoButton
 import com.deepwiki.app.theme.ExpressiveMotion
-import com.deepwiki.app.theme.NeoColors
 import kotlinx.coroutines.launch
 
 @Composable
@@ -63,7 +64,7 @@ fun ToolsScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(NeoColors.Background)
+            .background(MaterialTheme.colorScheme.background)
             .imePadding()
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -76,13 +77,13 @@ fun ToolsScreen(
                     modifier = Modifier
                         .size(36.dp)
                         .clip(CircleShape)
-                        .background(NeoColors.GeminiBlueSoft),
+                        .background(MaterialTheme.colorScheme.secondaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_gemini_nav_tools),
                         contentDescription = null,
-                        tint = NeoColors.GeminiBlueDark,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -90,15 +91,15 @@ fun ToolsScreen(
                 Column {
                     Text(
                         text = "Tools & MCP Custom",
-                        fontSize = 20.sp,
+                        fontSize = MaterialTheme.typography.titleLarge.fontSize,
                         fontWeight = FontWeight.SemiBold,
-                        color = NeoColors.TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontFamily = LocalNeoStyle.current.fontFamily
                     )
                     Text(
                         text = "Kelola server MCP kustom & uji 6 tool AI bawaan",
-                        fontSize = 12.5.sp,
-                        color = NeoColors.TextSecondary
+                        fontSize = MaterialTheme.typography.bodySmall.fontSize,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -115,20 +116,21 @@ fun ToolsScreen(
             ) {
                 Text(
                     text = "Server MCP Terdaftar (${mcpServers.size})",
-                    fontSize = 13.5.sp,
+                    fontSize = MaterialTheme.typography.bodySmall.fontSize,
                     fontWeight = FontWeight.SemiBold,
-                    color = NeoColors.GeminiBlueDark
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
 
                 Surface(
                     modifier = Modifier
+                        .heightIn(min = 48.dp)
                         .clip(CircleShape)
                         .clickable {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             showAddMcpDialog = true
                         },
                     shape = CircleShape,
-                    color = NeoColors.GeminiBlueSoft
+                    color = MaterialTheme.colorScheme.secondaryContainer
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -137,15 +139,15 @@ fun ToolsScreen(
                         Icon(
                             painter = painterResource(id = R.drawable.ic_gemini_add),
                             contentDescription = "Tambah MCP",
-                            tint = NeoColors.GeminiBlueDark,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(5.dp))
                         Text(
                             text = "Tambah MCP",
-                            fontSize = 12.sp,
+                            fontSize = MaterialTheme.typography.labelSmall.fontSize,
                             fontWeight = FontWeight.SemiBold,
-                            color = NeoColors.GeminiBlueDark
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     }
                 }
@@ -158,8 +160,8 @@ fun ToolsScreen(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
-                color = NeoColors.SurfaceContainerLow,
-                border = BorderStroke(1.dp, NeoColors.Hairline)
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Row(
@@ -172,13 +174,13 @@ fun ToolsScreen(
                                 modifier = Modifier
                                     .size(32.dp)
                                     .clip(CircleShape)
-                                    .background(NeoColors.Surface),
+                                    .background(MaterialTheme.colorScheme.surface),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_gemini_server),
                                     contentDescription = null,
-                                    tint = if (server.isEnabled) NeoColors.GeminiBlueDark else NeoColors.TextMuted,
+                                    tint = if (server.isEnabled) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(17.dp)
                                 )
                             }
@@ -186,17 +188,17 @@ fun ToolsScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = server.name,
-                                    fontSize = 14.sp,
+                                    fontSize = MaterialTheme.typography.bodyMedium.fontSize,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = NeoColors.TextPrimary,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = server.url,
-                                    fontSize = 11.5.sp,
+                                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
                                     fontFamily = FontFamily.Monospace,
-                                    color = NeoColors.TextSecondary,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -210,11 +212,11 @@ fun ToolsScreen(
                                 onToggleMcpServer(server.id, it)
                             },
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = NeoColors.GeminiBlue,
-                                uncheckedThumbColor = NeoColors.TextSecondary,
-                                uncheckedTrackColor = NeoColors.SurfaceContainerHigh,
-                                uncheckedBorderColor = NeoColors.Hairline
+                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                uncheckedBorderColor = MaterialTheme.colorScheme.outlineVariant
                             )
                         )
                     }
@@ -232,20 +234,21 @@ fun ToolsScreen(
                         ) {
                             Surface(
                                 modifier = Modifier
+                                    .heightIn(min = 48.dp)
                                     .clip(CircleShape)
                                     .clickable {
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         onCheckMcpHealth(server.id)
                                     },
                                 shape = CircleShape,
-                                color = NeoColors.Surface,
-                                border = BorderStroke(1.dp, NeoColors.Hairline)
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                             ) {
                                 Text(
                                     text = "Ping Server",
-                                    fontSize = 11.sp,
+                                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
                                     fontWeight = FontWeight.Medium,
-                                    color = NeoColors.GeminiBlueDark,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                 )
                             }
@@ -253,13 +256,13 @@ fun ToolsScreen(
                             if (health != null) {
                                 Surface(
                                     shape = CircleShape,
-                                    color = if (health.isOnline) NeoColors.Mint else NeoColors.Coral
+                                    color = if (health.isOnline) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.errorContainer
                                 ) {
                                     Text(
                                         text = if (health.isOnline) "Online · ${health.latencyMs}ms" else "Offline",
-                                        fontSize = 11.sp,
+                                        fontSize = MaterialTheme.typography.labelSmall.fontSize,
                                         fontWeight = FontWeight.Medium,
-                                        color = if (health.isOnline) NeoColors.MintText else NeoColors.CoralText,
+                                        color = if (health.isOnline) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onErrorContainer,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                     )
                                 }
@@ -271,12 +274,12 @@ fun ToolsScreen(
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onRemoveMcpServer(server.id)
                             },
-                            modifier = Modifier.size(30.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_gemini_delete),
                                 contentDescription = "Hapus Server MCP",
-                                tint = NeoColors.CoralText,
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -289,9 +292,9 @@ fun ToolsScreen(
         item {
             Text(
                 text = "Katalog Tool Bawaan (${BuiltinAiTools.ALL_TOOLS.size})",
-                fontSize = 13.5.sp,
+                fontSize = MaterialTheme.typography.bodySmall.fontSize,
                 fontWeight = FontWeight.SemiBold,
-                color = NeoColors.GeminiBlueDark,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.padding(top = 6.dp)
             )
         }
@@ -302,15 +305,7 @@ fun ToolsScreen(
                 isSelected = selectedTool == tool,
                 onClick = {
                     selectedTool = tool
-                    testInputJson = when (tool.name) {
-                        "web_search" -> "{\"query\":\"Perkembangan Gemini AI terbaru\"}"
-                        "memory_tools" -> "{\"action\":\"list\"}"
-                        "mcp_check" -> "{\"server_id\":\"filesystem-mcp\"}"
-                        "mcp_list" -> "{}"
-                        "mcp_use" -> "{\"server_id\":\"filesystem-mcp\",\"enable\":true}"
-                        "mcp_tools_use" -> "{\"server_id\":\"filesystem-mcp\",\"tool_name\":\"list_directory\",\"arguments\":{}}"
-                        else -> "{}"
-                    }
+                    testInputJson = "{}"
                     testOutput = null
                 }
             )
@@ -326,15 +321,15 @@ fun ToolsScreen(
                             animationSpec = ExpressiveMotion.defaultSpatial()
                         ),
                     shape = RoundedCornerShape(20.dp),
-                    color = NeoColors.SurfaceContainerLow,
-                    border = BorderStroke(1.dp, NeoColors.Hairline)
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(
                             text = "Uji Coba: ${tool.name}",
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 14.sp,
-                            color = NeoColors.TextPrimary
+                            fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         OutlinedTextField(
@@ -345,7 +340,7 @@ fun ToolsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             textStyle = androidx.compose.ui.text.TextStyle(
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 12.5.sp
+                                fontSize = MaterialTheme.typography.bodySmall.fontSize
                             )
                         )
                         Spacer(modifier = Modifier.height(10.dp))
@@ -366,21 +361,21 @@ fun ToolsScreen(
                             Text(
                                 text = "Hasil (${res.executionTimeMs} ms)",
                                 fontWeight = FontWeight.Medium,
-                                fontSize = 12.sp,
-                                color = NeoColors.TextSecondary
+                                fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp),
-                                color = NeoColors.Surface,
-                                border = BorderStroke(1.dp, NeoColors.Hairline)
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                             ) {
                                 Text(
                                     text = res.result ?: "(Kosong)",
-                                    fontSize = 12.sp,
+                                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
                                     fontFamily = FontFamily.Monospace,
-                                    color = NeoColors.TextPrimary,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.padding(12.dp)
                                 )
                             }
@@ -417,8 +412,8 @@ private fun AddCustomMcpDialog(
             Text(
                 text = "Tambah Server MCP Custom",
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 18.sp,
-                color = NeoColors.TextPrimary
+                fontSize = MaterialTheme.typography.titleMedium.fontSize,
+                color = MaterialTheme.colorScheme.onSurface
             )
         },
         text = {
@@ -456,18 +451,18 @@ private fun AddCustomMcpDialog(
                 onClick = { onAdd(name, url, authToken) },
                 enabled = name.isNotBlank() && url.isNotBlank(),
                 shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(containerColor = NeoColors.GeminiBlue)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text("Tambah", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text("Tambah", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Batal", color = NeoColors.TextSecondary)
+                Text("Batal", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
         shape = RoundedCornerShape(24.dp),
-        containerColor = NeoColors.Surface
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -485,7 +480,7 @@ fun ToolItemCard(
         label = "toolCardScale"
     )
     val bgColor by animateColorAsState(
-        targetValue = if (isSelected) NeoColors.GeminiBlueSoft else NeoColors.SurfaceContainerLow,
+        targetValue = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
         animationSpec = ExpressiveMotion.fastEffects(),
         label = "toolCardBg"
     )
@@ -505,7 +500,7 @@ fun ToolItemCard(
             ),
         shape = RoundedCornerShape(20.dp),
         color = bgColor,
-        border = BorderStroke(1.dp, if (isSelected) NeoColors.GeminiBlue.copy(alpha = 0.4f) else NeoColors.Hairline)
+        border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f) else MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
@@ -519,35 +514,35 @@ fun ToolItemCard(
                         modifier = Modifier
                             .size(30.dp)
                             .clip(CircleShape)
-                            .background(NeoColors.Surface),
+                            .background(MaterialTheme.colorScheme.surface),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             painter = painterResource(id = iconRes),
                             contentDescription = null,
-                            tint = if (tool.name == "web_search") Color.Unspecified else NeoColors.GeminiBlueDark,
+                            tint = if (tool.name == "web_search") Color.Unspecified else MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.size(16.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = tool.name,
-                        fontSize = 14.sp,
+                        fontSize = MaterialTheme.typography.bodyMedium.fontSize,
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = FontFamily.Monospace,
-                        color = NeoColors.TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
                 Surface(
                     shape = CircleShape,
-                    color = if (isSelected) NeoColors.GeminiBlue else NeoColors.SurfaceContainer
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer
                 ) {
                     Text(
                         text = if (isSelected) "Dipilih" else "Uji",
-                        fontSize = 11.sp,
+                        fontSize = MaterialTheme.typography.labelSmall.fontSize,
                         fontWeight = FontWeight.Medium,
-                        color = if (isSelected) Color.White else NeoColors.TextSecondary,
+                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
@@ -556,9 +551,9 @@ fun ToolItemCard(
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = tool.description,
-                fontSize = 13.sp,
-                color = NeoColors.TextSecondary,
-                lineHeight = 19.sp
+                fontSize = MaterialTheme.typography.bodySmall.fontSize,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                lineHeight = MaterialTheme.typography.bodySmall.lineHeight
             )
 
             if (tool.parameters.isNotEmpty()) {
@@ -570,13 +565,13 @@ fun ToolItemCard(
                     tool.parameters.forEach { param ->
                         Surface(
                             shape = CircleShape,
-                            color = NeoColors.Surface
+                            color = MaterialTheme.colorScheme.surface
                         ) {
                             Text(
                                 text = "${param.name}: ${param.type}",
-                                fontSize = 10.5.sp,
+                                fontSize = MaterialTheme.typography.labelSmall.fontSize,
                                 fontFamily = FontFamily.Monospace,
-                                color = NeoColors.TextSecondary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
                         }

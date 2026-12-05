@@ -1,9 +1,7 @@
 package com.deepwiki.app.model
 
 import androidx.annotation.DrawableRes
-import androidx.compose.ui.graphics.Color
 import com.deepwiki.app.R
-import com.deepwiki.app.theme.NeoColors
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -100,16 +98,4 @@ enum class AiProvider(
         ANTHROPIC -> R.drawable.ic_anthropic
     }
 
-    fun getAccentColor(): Color = when (this) {
-        OLLAMA -> NeoColors.Ollama
-        QWEN -> NeoColors.Qwen
-        OPENROUTER -> NeoColors.OpenRouter
-        GROQ -> NeoColors.Groq
-        GROK -> NeoColors.Grok
-        NVIDIA -> NeoColors.Nvidia
-        GEMINI -> NeoColors.Gemini
-        OPENAI -> NeoColors.OpenAI
-        DEEPSEEK -> NeoColors.DeepSeek
-        ANTHROPIC -> NeoColors.Anthropic
-    }
 }

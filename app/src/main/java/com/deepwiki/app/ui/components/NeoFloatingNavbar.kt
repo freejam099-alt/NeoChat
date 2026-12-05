@@ -1,20 +1,36 @@
 package com.deepwiki.app.ui.components
 
-import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.ChatBubbleOutline
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -25,31 +41,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.deepwiki.app.R
-import com.deepwiki.app.theme.LocalNeoStyle
 import com.deepwiki.app.theme.ExpressiveMotion
-import com.deepwiki.app.theme.NeoColors
 
-enum class NavigationTab(
-    val label: String,
-    @DrawableRes val iconRes: Int
-) {
-    CHAT("Chat", R.drawable.ic_gemini_nav_chat),
-    TOOLS("Tools", R.drawable.ic_gemini_nav_tools),
-    SETTINGS("Setelan", R.drawable.ic_gemini_nav_settings)
+private enum class NavigationTabDefinition(@StringRes val labelRes: Int) {
+    CHAT(R.string.nav_chat),
+    TOOLS(R.string.nav_tools),
+    SETTINGS(R.string.nav_settings)
 }
 
-/**
- * Optimized Neural Expressive Gemini Floating Pill Bottom Navigation Bar.
- */
+enum class NavigationTab { CHAT, TOOLS, SETTINGS }
+
 @Composable
 fun NeoFloatingNavbar(
     currentTab: NavigationTab,
@@ -57,104 +68,100 @@ fun NeoFloatingNavbar(
     modifier: Modifier = Modifier
 ) {
     val haptic = LocalHapticFeedback.current
-
     Box(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 32.dp, vertical = 10.dp),
+            .padding(horizontal = 28.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Surface(
             modifier = Modifier
-                .widthIn(max = 316.dp)
-                .fillMaxWidth()
-                .height(56.dp),
-            shape = CircleShape,
-            color = NeoColors.Surface.copy(alpha = 0.97f),
-            shadowElevation = 10.dp,
-            border = BorderStroke(1.dp, NeoColors.neuralBorderBrush())
+                .widthIn(max = 360.dp)
+                .fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            tonalElevation = 3.dp
         ) {
             Row(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 6.dp),
+                    .fillMaxWidth()
+                    .padding(6.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 NavigationTab.values().forEach { tab ->
-                    val isSelected = tab == currentTab
+                    val definition = NavigationTabDefinition.valueOf(tab.name)
+                    val selected = currentTab == tab
                     val interactionSource = remember { MutableInteractionSource() }
-                    val isPressed by interactionSource.collectIsPressedAsState()
-
+                    val pressed by interactionSource.collectIsPressedAsState()
                     val scale by animateFloatAsState(
-                        targetValue = when {
-                            isPressed -> 0.90f
-                            isSelected -> 1.02f
-                            else -> 1f
-                        },
+                        targetValue = if (pressed) 0.96f else 1f,
                         animationSpec = ExpressiveMotion.fastSpatial(),
-                        label = "navScale"
+                        label = "navigationScale"
                     )
-
-                    val pillColor by animateColorAsState(
-                        targetValue = if (isSelected) NeoColors.GeminiBlueContainer else Color.Transparent,
-                        animationSpec = ExpressiveMotion.fastEffects(),
-                        label = "navPillColor"
+                    val radius by animateDpAsState(
+                        targetValue = if (selected) 22.dp else 28.dp,
+                        animationSpec = ExpressiveMotion.defaultSpatial(),
+                        label = "navigationShape"
                     )
-
-                    val contentColor by animateColorAsState(
-                        targetValue = if (isSelected) Color(0xFF041E49) else NeoColors.TextSecondary,
+                    val background by animateColorAsState(
+                        targetValue = if (selected) MaterialTheme.colorScheme.secondaryContainer
+                        else MaterialTheme.colorScheme.surfaceContainerLow,
                         animationSpec = ExpressiveMotion.fastEffects(),
-                        label = "navContentColor"
+                        label = "navigationContainer"
+                    )
+                    val foreground by animateColorAsState(
+                        targetValue = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        animationSpec = ExpressiveMotion.fastEffects(),
+                        label = "navigationContent"
                     )
 
                     Row(
                         modifier = Modifier
-                            .graphicsLayer {
-                                scaleX = scale
-                                scaleY = scale
-                            }
-                            .clip(CircleShape)
-                            .background(pillColor)
+                            .heightIn(min = 48.dp)
+                            .graphicsLayer { scaleX = scale; scaleY = scale }
+                            .clip(RoundedCornerShape(radius))
+                            .background(background)
                             .clickable(
                                 interactionSource = interactionSource,
-                                indication = null
-                            ) {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onTabSelected(tab)
+                                indication = null,
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onTabSelected(tab)
+                                }
+                            )
+                            .semantics {
+                                role = Role.Tab
+                                this.selected = selected
                             }
-                            .padding(horizontal = if (isSelected) 16.dp else 14.dp, vertical = 9.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            painter = painterResource(id = tab.iconRes),
-                            contentDescription = tab.label,
-                            tint = if (tab == NavigationTab.CHAT && isSelected) Color.Unspecified else contentColor,
+                            imageVector = when (tab) {
+                                NavigationTab.CHAT -> Icons.Rounded.ChatBubbleOutline
+                                NavigationTab.TOOLS -> Icons.Rounded.Build
+                                NavigationTab.SETTINGS -> Icons.Rounded.Settings
+                            },
+                            contentDescription = null,
+                            tint = foreground,
                             modifier = Modifier.size(20.dp)
                         )
                         AnimatedVisibility(
-                            visible = isSelected,
-                            enter = expandHorizontally(
-                                animationSpec = ExpressiveMotion.fastSpatial()
-                            ) + fadeIn(
-                                animationSpec = ExpressiveMotion.fastEffects()
-                            ),
-                            exit = shrinkHorizontally(
-                                animationSpec = ExpressiveMotion.fastSpatial()
-                            ) + fadeOut(
-                                animationSpec = ExpressiveMotion.fastEffects()
-                            )
+                            visible = selected,
+                            enter = expandHorizontally(animationSpec = ExpressiveMotion.fastSpatial()) +
+                                fadeIn(animationSpec = ExpressiveMotion.fastEffects()),
+                            exit = shrinkHorizontally(animationSpec = ExpressiveMotion.fastSpatial()) +
+                                fadeOut(animationSpec = ExpressiveMotion.fastEffects())
                         ) {
-                            Row {
-                                Spacer(modifier = Modifier.width(6.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Spacer(Modifier.width(8.dp))
                                 Text(
-                                    text = tab.label,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 12.5.sp,
-                                    color = contentColor,
-                                    fontFamily = LocalNeoStyle.current.fontFamily
+                                    text = stringResource(definition.labelRes),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = foreground
                                 )
                             }
                         }
