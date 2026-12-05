@@ -78,6 +78,7 @@ fun ChatInputBar(
     var showThinkingOptions by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     val inputDescription = stringResource(R.string.chat_input_description)
+    val iconEffectsSpring = ExpressiveMotion.effectsSpring<Float>()
     val outlineWidth by animateDpAsState(
         targetValue = if (isFocused) 1.dp else 0.5.dp,
         animationSpec = ExpressiveMotion.effectsSpring(),
@@ -143,7 +144,8 @@ fun ChatInputBar(
             tonalElevation = if (isFocused) 3.dp else 1.dp,
             border = BorderStroke(
                 outlineWidth,
-                if (isFocused) neuralBorderBrush() else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                if (isFocused) neuralBorderBrush()
+                else SolidColor(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
             )
         ) {
             Column(
@@ -249,9 +251,9 @@ fun ChatInputBar(
                                 targetState = isStreaming,
                                 transitionSpec = {
                                     androidx.compose.animation.fadeIn(
-                                        animationSpec = ExpressiveMotion.effectsSpring()
+                                        animationSpec = iconEffectsSpring
                                     ) togetherWith androidx.compose.animation.fadeOut(
-                                        animationSpec = ExpressiveMotion.effectsSpring()
+                                        animationSpec = iconEffectsSpring
                                     )
                                 },
                                 label = "sendStopIcon"
